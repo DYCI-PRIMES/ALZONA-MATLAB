@@ -25,12 +25,13 @@
 
 **Limits.** Same takes, so not an independent test. "Calmer" is green only: counting Flat and Sharp too, the display changes 21.8 times a second (old light 15.6). Shown one frame (17 ms) late, the discrimination gain can vanish (old 0.187, new 0.188), so we claim only the calmer green light.
 
-![**Figure 1.** The light's Stateflow chart: Silent, Listening, then InTune, Flat or Sharp.](../feedback_model/results/tuning_feedback_chart.png){width=48%}
-![**Figure 2.** Twin against robot, 27 Nov. Dots: robot telemetry every 50 ms. Line: MATLAB firmware copy, fed only the robot's sensor readings. Rings: differences. Bottom: identical lines per run.](../digital_twin/results/telemetry_replay_bow.png){width=48%}
+![**Figure 1.** The light's Stateflow chart: Silent, Listening, then InTune, Flat or Sharp.](../feedback_model/results/tuning_feedback_chart.png){width=37%}
+![**Figure 2.** Twin against robot, 27 Nov. Dots: robot telemetry every 50 ms. Line: MATLAB firmware copy, fed only the robot's sensor readings. Rings: differences. Bottom: identical lines per run.](../digital_twin/results/telemetry_replay_bow.png){width=40%}
+![**Figure 3.** The real ALZONA and her Simscape 3D clone.](figures/alzona_real_and_clone.png){width=19%}
 
 ## 4. The digital twin: model and verification
 
-Built **without the robot**, from past test records: a log of 102 manos, each matched to its exact firmware; telemetry of 14 bows (27 Nov); datasheets and 3D-print files. Controller twice: a line-by-line MATLAB copy of the firmware and an independent Stateflow chart (19 states, 36 transitions). Plant twice: MATLAB equations and Simscape Multibody. `alzona_twin.slx` joins chart and Simscape plant ([video](https://github.com/DYCI-PRIMES/ALZONA-MATLAB/blob/main/digital_twin/results/alzona_twin_mano.mp4)).
+Built **without the robot**, from past test records: a log of 102 manos, each matched to its exact firmware; telemetry of 14 bows (27 Nov); datasheets and 3D-print files. Controller twice: a line-by-line MATLAB copy of the firmware and an independent Stateflow chart (19 states, 36 transitions). Plant twice: MATLAB equations and Simscape Multibody, a 3D clone of her body (Figure 3). `alzona_twin.slx` joins chart and Simscape plant.
 
 - **MATLAB copy = robot** (bow code only). Fed the robot's sensor log, it printed its exact telemetry in 11 of 14 bows, 13 of 14 with clock skips added (Figure 2); other climb code matches only 6.9-24.6 %.
 - **Chart = MATLAB copy** (not = robot): 30 scenarios, 456,642 loop passes, 0 mismatches.

@@ -30,8 +30,8 @@ a { color: #0645ad; text-decoration: none; }
 figure { margin: 4pt 0; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; }
 figcaption { font-size: 9pt; color: #333; }
-.figs { display: flex; gap: 8pt; align-items: flex-start; }
-.figs figure { flex: 1; }
+.figs { display: flex; gap: 8pt; align-items: flex-start; justify-content: space-between; }
+.figs figure { flex: 0 1 auto; }
 """
 
 def inline(t):
