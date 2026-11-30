@@ -1,0 +1,22 @@
+area,check,value,expected,pass,note
+truth,"core sounds whose 7 noise versions sing the same notes",24,24,1,otherwise a difference between SNRs can come from different notes
+truth,"SNR measured back from the audio, white noise: largest error (dB)",0.0607214448755045,< 1,1,over the 12 core clips with that noise
+truth,"SNR measured back from the audio, pink noise: largest error (dB)",0.368030333751513,< 1,1,over the 12 core clips with that noise
+truth,"level of clean clips measured back: largest error (dB)",0.0313120926973056,< 0.25,1,51 clips
+truth,"clean sine frames: true pitch vs a fitted sine, largest error (cents)",2.4438407407374e-05,< 0.1,1,608 voiced frames clear of the fades
+truth,"clean sine frames: what the fitted sine leaves, largest (% of the window)",7.03219618546726e-05,< 0.1,1,a whole window of one clean sine
+truth,"clean glides: truth vs pitch.js frame timing (ms)",-1.44010318200194,|d| < 4 (a hop is 16.7),1,from pitch.js's signed error rising vs falling
+reproduce,"clips whose fresh pitch.js frames are byte-identical to work/pitchjs",30,30,1,run straight through tools/run_pitchjs.mjs
+reproduce,"core, pink noise 10 dB: false alarms (%)",13.5135135135135,13.5135 (metrics_summary.csv),1,recomputed from the fresh pitch.js run
+reproduce,"room_alto_vowel_a_clean_rt0p4: wrong by > 50 cents (%)",0.625,0.6250 (metrics_by_clip.csv),1,recomputed from the fresh pitch.js run
+reproduce,"vibrato on pitch: frames shown in tune, live (%)",28,28.0000 (intune_display.csv),1,recomputed from the fresh pitch.js run
+reproduce,"vibrato on pitch: frames in tune with a flawless detector (%)",25.375,25.3750 (intune_display.csv),1,recomputed from the fresh pitch.js run
+reproduce,"pink noise bursts: false alarms (%)",13.1578947368421,13.1579 (metrics_summary.csv),1,recomputed from the fresh pitch.js run
+reproduce,"room_alto_vowel_a_clean_rt0p4: NCF wrong by > 50 cents (%)",0,0.0000 (metrics_by_clip.csv),1,recomputed from the fresh pitch.js run
+takes,"pitch.js-only frames where MATLAB NCF's own pitch (ignoring harmonicRatio) is within 50 cents (%)",84.3860984271943,informs,NaN,high = a real periodic sound both detectors hear
+takes,"pitch.js-only frames on ALZONA's own note, pitch.js on the RIGHT channel (%)",50.4819888381532,agreed frames: 79.8,NaN,much higher than the agreed frames would mean ALZONA leaking through
+takes,"median clarity: pitch.js-only frames",0.6818,agreed frames: 0.89,NaN,
+tuning,"Lupang Hinirang soprano.mp3: median cents vs A440 (pitch.js)",-0.548194206470061,-20.9 (manifest.json),0,51% of its notes within 15 cents of A440
+tuning,"Lupang Hinirang alto.mp3: median cents vs A440 (pitch.js)",5.4752139279286,-20.9 (manifest.json),0,47% of its notes within 15 cents of A440
+tuning,"Lupang Hinirang tenor.mp3: median cents vs A440 (pitch.js)",4.96396015739339,-20.9 (manifest.json),0,41% of its notes within 15 cents of A440
+tuning,"Lupang Hinirang bass.mp3: median cents vs A440 (pitch.js)",8.00865499039634,-20.9 (manifest.json),0,36% of its notes within 15 cents of A440

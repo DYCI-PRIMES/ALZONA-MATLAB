@@ -1,0 +1,50 @@
+run,source,event,video_s,pc_time,run_s,uncertainty_s
+A,arduino.log (whole s),"CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch",0.63,2026-11-27 14:13:18.500,-0.458,0.5
+A,arduino.log (whole s),"> Climb -> -100000.0 deg at up to 35%",0.63,2026-11-27 14:13:18.500,-0.458,0.5
+A,telemetry,"START (bow begins; motor -3/-5 %)",1.088,2026-11-27 14:13:18.958,0,0.01
+A,telemetry,"push starts growing (holdI)",1.433,2026-11-27 14:13:19.302,0.345,0.025
+A,video,"motion start (above the noise)",1.556,2026-11-27 14:13:19.426,0.468,0.033
+A,telemetry,"BOTTOM switch opens (sw 2 -> 0)",1.608,2026-11-27 14:13:19.478,0.52,0.025
+A,video,"10 % of the rise",1.699,2026-11-27 14:13:19.568,0.611,0.033
+A,telemetry,"push reaches the -35 % cap",1.784,2026-11-27 14:13:19.653,0.696,0.025
+A,video,"50 % of the rise",1.956,2026-11-27 14:13:19.825,0.868,0.033
+A,video,"90 % of the rise",2.438,2026-11-27 14:13:20.307,1.35,0.033
+A,video,"peak of the rise",2.534,2026-11-27 14:13:20.403,1.445,0.033
+A,arduino.log (whole s),"! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.",2.63,2026-11-27 14:13:20.500,1.542,0.5
+A,arduino.log (whole s),"! CLIMB: the climb stopped before the TOP switch - down in 3 s",2.63,2026-11-27 14:13:20.500,1.542,0.5
+A,video,"settled at the hold",3.034,2026-11-27 14:13:20.903,1.945,0.033
+A,telemetry,"motor cut: no encoder count at all (mc 1 -> 2)",3.114,2026-11-27 14:13:20.983,2.026,0.025
+A,arduino.log (whole s),"> Climb -> 100000.0 deg at up to 30%",5.63,2026-11-27 14:13:23.500,4.542,0.5
+A,arduino.log (whole s),"CLIMB: climb going down to the BOTTOM switch (D14)",5.63,2026-11-27 14:13:23.500,4.542,0.5
+A,telemetry,"the bow's own way down starts (mc 2 -> 3)",6.121,2026-11-27 14:13:23.991,5.033,0.025
+A,telemetry,"telemetry END (the bow is over)",6.204,2026-11-27 14:13:24.074,5.116,0.01
+A,arduino.log (whole s),"> Climb -> 0.0 deg at up to 35%",6.63,2026-11-27 14:13:24.500,5.542,0.5
+A,arduino.log (whole s),"CLIMB: holding where it is",6.63,2026-11-27 14:13:24.500,5.542,0.5
+A,arduino.log (whole s),"> Climb -> 100000.0 deg at up to 30%",6.63,2026-11-27 14:13:24.500,5.542,0.5
+A,video,"way back starts",6.717,2026-11-27 14:13:24.586,5.628,0.033
+A,video,"back at rest",7.534,2026-11-27 14:13:25.403,6.446,0.033
+A,arduino.log (whole s),"! BOTTOM limit switch (D14) - stopped going down",7.63,2026-11-27 14:13:25.500,6.542,0.5
+A,arduino.log (whole s),"> Climb was at 0.0 deg, now set as 0 deg (initial angle)",7.63,2026-11-27 14:13:25.500,6.542,0.5
+A,arduino.log (whole s),"CLIMB DONE - at the BOTTOM switch (D14), motor off",7.63,2026-11-27 14:13:25.500,6.542,0.5
+B,arduino.log (whole s),"CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch",9.63,2026-11-27 14:13:27.500,-0.301,0.5
+B,arduino.log (whole s),"> Climb -> -100000.0 deg at up to 35%",9.63,2026-11-27 14:13:27.500,-0.301,0.5
+B,telemetry,"START (bow begins; motor -3/-5 %)",9.931,2026-11-27 14:13:27.801,0,0.01
+B,telemetry,"push starts growing (holdI)",10.275,2026-11-27 14:13:28.145,0.344,0.025
+B,telemetry,"BOTTOM switch opens (sw 2 -> 0)",10.65,2026-11-27 14:13:28.520,0.719,0.025
+B,telemetry,"push reaches the -35 % cap",10.675,2026-11-27 14:13:28.545,0.744,0.025
+B,video,"motion start (above the noise)",10.702,2026-11-27 14:13:28.571,0.771,0.033
+B,video,"10 % of the rise",10.754,2026-11-27 14:13:28.623,0.823,0.033
+B,video,"50 % of the rise",10.955,2026-11-27 14:13:28.825,1.024,0.033
+B,video,"90 % of the rise",11.506,2026-11-27 14:13:29.375,1.574,0.033
+B,video,"peak of the rise",11.601,2026-11-27 14:13:29.471,1.67,0.033
+B,arduino.log (whole s),"! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.",11.63,2026-11-27 14:13:29.500,1.699,0.5
+B,arduino.log (whole s),"! CLIMB: the climb stopped before the TOP switch - down in 3 s",11.63,2026-11-27 14:13:29.500,1.699,0.5
+B,telemetry,"motor cut: no encoder count at all (mc 1 -> 2)",11.956,2026-11-27 14:13:29.826,2.025,0.025
+B,video,"settled at the hold",12.101,2026-11-27 14:13:29.971,2.17,0.033
+B,arduino.log (whole s),"> Climb -> 100000.0 deg at up to 30%",14.63,2026-11-27 14:13:32.500,4.699,0.5
+B,telemetry,"telemetry END (the bow is over)",14.646,2026-11-27 14:13:32.516,4.715,0.01
+B,video,"way back starts",15.177,2026-11-27 14:13:33.047,5.246,0.033
+B,arduino.log (whole s),"! BOTTOM limit switch (D14) - stopped going down",15.63,2026-11-27 14:13:33.500,5.699,0.5
+B,arduino.log (whole s),"> Climb was at 0.0 deg, now set as 0 deg (initial angle)",15.63,2026-11-27 14:13:33.500,5.699,0.5
+B,arduino.log (whole s),"CLIMB DONE - at the BOTTOM switch (D14), motor off",15.63,2026-11-27 14:13:33.500,5.699,0.5
+B,video,"back at rest",15.902,2026-11-27 14:13:33.771,5.97,0.033

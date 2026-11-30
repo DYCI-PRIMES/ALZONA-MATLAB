@@ -1,0 +1,32 @@
+t_s,right_deg,right_out_pct,text
+0.7,,,MANO: arm up with the elbow - and the climb up to the TOP switch
+0.7,,,> Right -> 4.1 deg at up to 8%
+0.7,,,> Climb -> -100000.0 deg at up to 35%
+0.7,4.1,0,
+1.0,10.9,8,
+1.3,19.0,13,
+1.7,23.1,30,
+1.9,25.1,35,
+2.2,25.1,35,
+2.5,25.1,35,
+2.5,,,"! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move."
+2.8,,,! MANO: the climb stopped before the TOP switch - down in 3 s
+2.8,25.1,35,
+3.1,25.1,35,
+3.1,,,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose)."
+3.1,,,> Right -> 0.0 deg at up to 5%
+3.1,,,R Right arm move stopped - going back to the start
+3.4,15.6,-5,
+3.4,,,> Right reached 0.7 deg (holding)
+3.4,,,R Right arm back at the start
+3.4,,,MANO: arm done - waiting for the climb
+3.7,-3.4,0,
+4.0,4.8,0,
+4.3,6.1,0,
+4.6,6.1,0,
+4.9,6.1,0,
+5.2,6.1,0,
+5.5,6.1,0,
+5.8,6.1,0,
+5.8,,,! BOTTOM limit switch (D14) is pressed - cannot go down further
+5.8,,,MANO DONE - arm and climb back

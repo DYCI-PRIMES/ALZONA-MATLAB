@@ -1,0 +1,27 @@
+# Made by MATLAB / Simulink while it runs - rebuilt on any computer
+slprj/
+work/
+.buildtool/
+*.slxc
+*.asv
+*.autosave
+
+# Made again by `buildtool` (the coverage report)
+results/quality/coverage/
+
+# The 252 test sounds (205 MB) - made again by pitch_verification/make_test_signals.m
+pitch_verification/test_signals/*.wav
+
+# Digital twin: Simulink / Stateflow build caches - rebuilt on any computer
+digital_twin/*/cache/
+__pycache__/
+*.pyc
+
+# Digital twin: kept out of the public repo on purpose
+#  - cad/original: the team's original 3D-print files (56 MB). The twin only
+#    needs the parts split from them, which ARE here: digital_twin/cad/parts/
+#  - data/video: the phone video of the bow (22 MB, with sound). Its frames and
+#    the head tracking are here: digital_twin/results/video_frames.png,
+#    video_climb_track.csv/.png, video_climb_events.csv
+digital_twin/cad/original/
+digital_twin/data/video/

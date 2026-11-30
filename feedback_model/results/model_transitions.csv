@@ -1,0 +1,16 @@
+transition,times_taken
+Silent -> Voice (Listening),691
+Voice -> Silent,678
+Listening -> InTune,191
+Listening -> Flat,143
+Listening -> Sharp,167
+InTune -> Flat,1485
+InTune -> Sharp,1414
+Flat -> InTune,1470
+Flat -> Sharp,1268
+Sharp -> InTune,1456
+Sharp -> Flat,1245
+  of which LISTENING -> SILENT,188
+  of which IN_TUNE -> SILENT,208
+  of which FLAT -> SILENT,134
+  of which SHARP -> SILENT,148

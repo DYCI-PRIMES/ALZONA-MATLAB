@@ -1,0 +1,16 @@
+sound,range,voiced_frames,pitch_shown_pct,intune_perfect_pct,intune_live_pct,intune_averaged_pct
+steady,all,800,100,100,100,95.75
+steady,bass,200,100,100,100,93.5
+steady,tenor,200,100,100,100,92
+steady,alto,200,100,100,100,100
+steady,soprano,200,100,100,100,97.5
+vibrato,all,800,100,25.375,28,89.25
+vibrato,bass,200,100,24,28,87.5
+vibrato,tenor,200,100,25,28.5,88
+vibrato,alto,200,100,27.5,29,89
+vibrato,soprano,200,100,25,26.5,92.5
+steady_alzona,all,800,100,0,0,3.5
+steady_alzona,bass,200,100,0,0,3
+steady_alzona,tenor,200,100,0,0,3.5
+steady_alzona,alto,200,100,0,0,2.5
+steady_alzona,soprano,200,100,0,0,5

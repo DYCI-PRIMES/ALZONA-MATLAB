@@ -1,0 +1,1 @@
+cd "/c/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico"; cp wro_puertorico.ino "/c/Users/Robotics/Desktop/climb-switch-backup/wro_puertorico_before_wrist120.ino" && sed -i 's/^const int MANO_WRIST_ANGLE = 130;.*/const int MANO_WRIST_ANGLE = 120;   \/\/ team, 26 Nov 2026: -10 (was 130)/' wro_puertorico.ino && sed -n 1579,1582p wro_puertorico.ino

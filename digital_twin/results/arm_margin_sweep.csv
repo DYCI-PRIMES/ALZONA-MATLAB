@@ -1,0 +1,6 @@
+mass_factor,upper_kg,fore_kg,peak_duty_pct,ms_at_35pct_cap,duty_passing_90deg_pct,hold_duty_at_120deg_pct,max_angle_deg,abort_rel_s,abort_text,firmware
+1,0.103871038309061,0.0615579960093643,34,0,31,5.718,122.8910649931,NaN,"",2282fbf3
+1.2,0.124645245970873,0.0738695952112372,35,1150,34.7457627118644,7.92866666666667,122.320655301073,NaN,"",2282fbf3
+1.3,0.135032349801779,0.0800253948121736,35,2120,35,10.3403333333333,121.892444346723,NaN,"",2282fbf3
+1.6,0.166193661294498,0.0984927936149829,35,4201,NaN,NaN,84.8522782011097,5.591,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
+2,0.207742076618122,0.123115992018729,35,1887,NaN,NaN,36.6230021345763,2.987,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3

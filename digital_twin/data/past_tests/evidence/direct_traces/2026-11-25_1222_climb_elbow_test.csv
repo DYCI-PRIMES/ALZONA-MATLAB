@@ -1,0 +1,46 @@
+t_s,right_deg,right_out_pct,text
+0.1,,,Unknown command
+0.1,,,Unknown command
+0.5,,,>>> cstatus
+0.6,,,Climb: angle 152.9 deg  speed 0 (target 0)  limits -200000...200000  inv N  encInv N
+1.6,,,>>> c-
+1.6,,,> Climb -> 147.9 deg at up to 20%
+1.8,,,> Climb reached 148.7 deg (holding)
+1.9,,,>>> cstatus
+1.9,,,Climb: angle 148.0 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+2.3,,,>>> cstatus
+2.3,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+2.6,,,>>> cstatus
+2.6,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+2.9,,,>>> cstatus
+3.0,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+3.3,,,>>> cstatus
+3.3,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+3.6,,,>>> cstatus
+3.6,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+4.0,,,>>> cstatus
+4.0,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+4.3,,,>>> cstatus
+4.3,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+4.7,,,>>> cstatus
+4.7,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+5.0,,,>>> cstatus
+5.0,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+5.6,,,>>> cs
+5.6,,,> Climb -> 147.7 deg at up to 20%
+5.6,,,"CLIMB: stopped, holding where it is"
+5.6,,,> Climb reached 147.7 deg (holding)
+6.5,,,>>> cstatus
+6.5,,,Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.7 (holding)  inv N  encInv N
+7.4,,,>>> sv 26
+7.4,,,SV D26 at 90  (rest 90)
+8.3,,,>>> sv 26 0
+8.3,,,SV D26: 90 -> 0
+9.6,,,SV DONE (arm motors not moved)
+11.4,,,>>> sv 26
+11.4,,,SV D26 at 0  (rest 90)
+12.2,,,>>> sv 26 40
+12.2,,,SV D26: 0 -> 40
+12.8,,,SV DONE (arm motors not moved)
+15.3,,,>>> sv 26
+15.3,,,SV D26 at 40  (rest 90)

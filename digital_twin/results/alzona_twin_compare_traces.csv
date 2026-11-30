@@ -1,0 +1,37 @@
+scenario,trace,unit,rms_diff,max_abs_diff,max_abs_value,note
+bow,arm angle,deg,0,0,0,
+bow,climb shaft angle,deg,0.373072799075373,0.853866396083077,170.602335612908,
+bow,arm motor duty,%,0,0,0,
+bow,climb motor duty,%,0.866025403784439,30,35,
+bow,elbow servo D26,deg,0,0,73.44,
+bow,wrist servo D8,deg,0,0,3.78,
+bow,arm holdI,%,0,0,0,
+bow,climb encoder seen,count,0,0,0,
+bow,sidePhase,ms different,NaN,0,NaN,0 of 12000 ms differ
+bow,manoClimb,ms different,NaN,10,NaN,10 of 12000 ms differ
+bow,topPressed,ms different,NaN,0,NaN,0 of 12000 ms differ
+bow,bottomPressed,ms different,NaN,6,NaN,6 of 12000 ms differ
+mano,arm angle,deg,1.05102582299893,3.37727593415471,122.891059231505,
+mano,climb shaft angle,deg,17.3481128083106,31.1648142337435,350.174070886649,
+mano,arm motor duty,%,1.52164384794866,13,35,
+mano,climb motor duty,%,1.69693841962518,18,26,
+mano,elbow servo D26,deg,0.000667940360200572,0.00300158060075262,73.44,
+mano,wrist servo D8,deg,0.000576829196542636,0.00300158060075262,79.6499999999999,
+mano,arm holdI,%,0.775300425234687,4.96721887588501,31.6823711395264,
+mano,climb encoder seen,count,73.9942776165833,133,1504,
+mano,sidePhase,ms different,NaN,1836,NaN,1836 of 50000 ms differ
+mano,manoClimb,ms different,NaN,1690,NaN,1690 of 50000 ms differ
+mano,topPressed,ms different,NaN,78,NaN,78 of 50000 ms differ
+mano,bottomPressed,ms different,NaN,1613,NaN,1613 of 50000 ms differ
+bowEncoderAlive,arm angle,deg,0,0,0,
+bowEncoderAlive,climb shaft angle,deg,13.0489302694601,31.0564686084703,350.174070886649,
+bowEncoderAlive,arm motor duty,%,0,0,0,
+bowEncoderAlive,climb motor duty,%,1.85948021411003,18,26,
+bowEncoderAlive,elbow servo D26,deg,0,0,73.44,
+bowEncoderAlive,wrist servo D8,deg,0,0,3.78,
+bowEncoderAlive,arm holdI,%,0,0,0,
+bowEncoderAlive,climb encoder seen,count,55.6567584994551,133,1504,
+bowEncoderAlive,sidePhase,ms different,NaN,0,NaN,0 of 30000 ms differ
+bowEncoderAlive,manoClimb,ms different,NaN,80,NaN,80 of 30000 ms differ
+bowEncoderAlive,topPressed,ms different,NaN,78,NaN,78 of 30000 ms differ
+bowEncoderAlive,bottomPressed,ms different,NaN,1,NaN,1 of 30000 ms differ

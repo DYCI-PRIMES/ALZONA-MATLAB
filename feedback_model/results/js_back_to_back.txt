@@ -1,0 +1,4 @@
+PASS  18:05 Isang Mundo, whole take: 4469 frames, 0 states differ; dev differs by at most 4.99e-7 cents
+PASS  18:10 Lupang Hinirang, frames 187-3186: 3000 frames, 0 states differ; dev differs by at most 5.00e-7 cents
+PASS  stress: made-up singing that takes every transition: 3807 frames, 0 states differ; dev differs by at most 5.00e-7 cents
+back-to-back test passed: every frame matches the model

@@ -1,0 +1,140 @@
+2026-11-27 13:52:25  Unknown command
+2026-11-27 13:52:57  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 13:52:57  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 13:52:59  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 13:52:59  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 13:53:01  > Climb -> 100000.0 deg at up to 35%
+2026-11-27 13:53:02  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 13:53:02  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 13:53:02  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 13:54:02  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 13:59:14  Unknown command
+2026-11-27 13:59:27  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 13:59:27  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 13:59:29  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 13:59:29  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 13:59:29  Already doing that
+2026-11-27 13:59:32  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 13:59:33  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 13:59:33  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 13:59:35  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 13:59:35  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 13:59:38  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:01:26  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:01:26  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:01:28  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:01:28  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:01:31  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:01:33  > Climb -> -5.0 deg at up to 35%
+2026-11-27 14:01:37  ! Climb angle move stopped: not moving even at full power (blocked, or encoder unplugged).
+2026-11-27 14:02:57  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:02:57  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:02:59  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:02:59  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:03:02  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:04:28  CLIMB: already stopped
+2026-11-27 14:04:30  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:04:30  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:04:32  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:04:32  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:04:35  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:04:36  CLIMB: already stopped
+2026-11-27 14:04:37  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:04:42  SERVOTEST D26 (RIGHT ELBOW): 40 -> 120 -> back, once
+2026-11-27 14:04:44  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:04:44  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:04:44  SERVOTEST D26 at 120
+2026-11-27 14:04:46  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:04:46  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:04:47  SERVOTEST D26 at 40
+2026-11-27 14:04:48  SERVOTEST D26 DONE
+2026-11-27 14:04:49  Already doing that
+2026-11-27 14:04:49  ! BOTTOM limit switch (D14) is pressed - cannot go down further
+2026-11-27 14:04:53  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:04:53  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:04:55  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:04:55  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:04:56  CLIMB: already stopped
+2026-11-27 14:04:59  > Climb -> -5.0 deg at up to 35%
+2026-11-27 14:05:03  ! Climb angle move stopped: not moving even at full power (blocked, or encoder unplugged).
+2026-11-27 14:05:14  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:05:14  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:05:16  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:05:16  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:05:18  Speed set: 125
+2026-11-27 14:05:18  Speed set: 100
+2026-11-27 14:05:19  Speed set: 75
+2026-11-27 14:05:19  > Climb -> 100000.0 deg at up to 35%
+2026-11-27 14:05:19  CLIMB: climb going down to the BOTTOM switch (D14)
+2026-11-27 14:05:19  Speed set: 50
+2026-11-27 14:05:20  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:05:20  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:05:20  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:05:20  Speed set: 25
+2026-11-27 14:05:21  > Climb -> -5.0 deg at up to 35%
+2026-11-27 14:05:25  ! Climb angle move stopped: not moving even at full power (blocked, or encoder unplugged).
+2026-11-27 14:05:41  Speed set: 0
+2026-11-27 14:05:43  > Climb -> 100000.0 deg at up to 35%
+2026-11-27 14:05:44  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:05:44  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:05:44  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:05:45  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:05:45  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:05:47  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:05:47  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:05:50  Speed set: 0
+2026-11-27 14:05:50  > Climb -> 100000.0 deg at up to 35%
+2026-11-27 14:05:50  CLIMB: climb going down to the BOTTOM switch (D14)
+2026-11-27 14:05:51  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:05:51  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:05:51  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:12:11  Unknown command
+2026-11-27 14:12:23  SERVOTEST D26 (RIGHT ELBOW): 40 -> 120 -> back, once
+2026-11-27 14:12:25  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:12:25  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:12:25  SERVOTEST D26 at 120
+2026-11-27 14:12:27  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:12:27  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:12:28  SERVOTEST D26 at 40
+2026-11-27 14:12:28  SERVOTEST D26 DONE
+2026-11-27 14:12:30  > Climb -> 100000.0 deg at up to 30%
+2026-11-27 14:12:30  CLIMB: climb going down to the BOTTOM switch (D14)
+2026-11-27 14:12:31  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:12:31  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:12:31  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:12:33  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:12:33  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:12:35  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:12:35  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:12:38  > Climb -> 100000.0 deg at up to 30%
+2026-11-27 14:12:38  CLIMB: climb going down to the BOTTOM switch (D14)
+2026-11-27 14:12:39  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:12:39  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:12:39  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:13:18  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:13:18  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:13:20  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:13:20  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:13:23  > Climb -> 100000.0 deg at up to 30%
+2026-11-27 14:13:23  CLIMB: climb going down to the BOTTOM switch (D14)
+2026-11-27 14:13:24  > Climb -> 0.0 deg at up to 35%
+2026-11-27 14:13:24  CLIMB: holding where it is
+2026-11-27 14:13:24  > Climb -> 100000.0 deg at up to 30%
+2026-11-27 14:13:25  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:13:25  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:13:25  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:13:27  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:13:27  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:13:29  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:13:29  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:13:32  > Climb -> 100000.0 deg at up to 30%
+2026-11-27 14:13:33  ! BOTTOM limit switch (D14) - stopped going down
+2026-11-27 14:13:33  > Climb was at 0.0 deg, now set as 0 deg (initial angle)
+2026-11-27 14:13:33  CLIMB DONE - at the BOTTOM switch (D14), motor off
+2026-11-27 14:22:11  Unknown command
+2026-11-27 14:27:06  Unknown command
+2026-11-27 14:27:21  CLIMB: up to the TOP switch, 3 s, down to the BOTTOM switch
+2026-11-27 14:27:21  > Climb -> -100000.0 deg at up to 35%
+2026-11-27 14:27:23  ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+2026-11-27 14:27:23  ! CLIMB: the climb stopped before the TOP switch - down in 3 s
+2026-11-27 14:27:26  ! BOTTOM limit switch (D14) is pressed - cannot go down further

@@ -1,0 +1,1 @@
+cp "C:/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico/wro_puertorico.ino" "C:/Users/Robotics/Desktop/climb-switch-backup/wro_puertorico_v12_mano_climb_uploaded.ino" && cd "C:/Users/Robotics/AppData/Local/Temp/claude/dc308e83ea14fccc/3af6a22f-901e-4be7-83f4-1528ebb48ca2/scratchpad/check" && python -I edit_mano_climb_fix.py

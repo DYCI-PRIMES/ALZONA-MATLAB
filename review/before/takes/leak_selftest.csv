@@ -1,0 +1,7 @@
+case,channel,leak_share,notes,notes_measured,singer_tuning_cents,median_note_moved_cents,check
+unison,singer alone,NaN,170,168,2.73638328533372,0,reference
+unison,left as the backend saves it,0.859253358742129,170,132,7.57035845877855,18.4726605867715,fail
+unison,after cancel_leak,0.0112889107485488,170,169,1.78168977332199,0.955732675676424,pass
+harmony,singer alone,NaN,158,158,6.41369173854539,0,reference
+harmony,left as the backend saves it,0.863945159223772,158,141,22.7822021390741,221.307221153301,fail
+harmony,after cancel_leak,0.0122373620246634,158,158,5.85026951180876,0.871248529984092,pass

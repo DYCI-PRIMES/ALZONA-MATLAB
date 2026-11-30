@@ -1,0 +1,1 @@
+B="/c/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_wrist150"; "/c/Program Files/Arduino IDE/resources/app/lib/backend/resources/arduino-cli.exe" upload -b arduino:avr:mega -p COM5 --input-dir "$B" 2>&1 | tail -3; echo "exit ${PIPESTATUS[0]}"

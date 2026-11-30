@@ -1,0 +1,1 @@
+cd "C:/Users/Robotics/AppData/Local/Temp/claude/dc308e83ea14fccc/db17c728-f6ee-4b7f-a468-ce072b2b0842/scratchpad/check" && python -I edit_mano_wrist.py

@@ -1,0 +1,9 @@
+view,pitches_shown,wrong,wrong_pct,octave_up,octave_down,search_edge,other_wrong,unvoiced_frames,false_alarms,false_alarm_pct,false_alarms_at_1200hz,false_alarms_at_65hz
+"all tone clips",41536,388,0.934129429892142,365,0,22,1,17508,384,2.1932830705963,117,1
+"core, clean",4128,3,0.0726744186046512,3,0,0,0,1776,0,0,0,0
+"core, white noise 30/20/10 dB",12384,31,0.250322997416021,31,0,0,0,5328,0,0,0,0
+"core, pink noise 30/20/10 dB",12384,127,1.02551679586563,105,0,22,0,5328,307,5.76201201201201,89,1
+"level clips (-40 to -6 dBFS)",7680,0,0,0,0,0,0,3552,77,2.16779279279279,28,0
+"room clips (RT60 0.4 and 1.0 s)",2560,225,8.7890625,224,0,0,1,480,0,0,0,0
+"noise only (all bursts and gaps)",0,0,NaN,0,0,0,0,764,25,3.27225130890052,7,0
+"low edge (clean, 65-100 Hz)",663,136,20.5128205128205,0,0,136,0,378,0,0,0,0

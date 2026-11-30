@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<testsuites>
+  <testsuite errors="0" failures="0" name="AlignTakeTest" skipped="0" tests="4" time="7.6072">
+    <testcase classname="AlignTakeTest" name="finds_a_delay_to_the_sample" time="4.5604"/>
+    <testcase classname="AlignTakeTest" name="finds_a_negative_offset" time="0.6208"/>
+    <testcase classname="AlignTakeTest" name="finds_a_hold_and_both_offsets" time="0.88611"/>
+    <testcase classname="AlignTakeTest" name="one_offset_cannot_fit_a_held_take" time="1.5399"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="CancelLeakTest" skipped="0" tests="2" time="8.8219">
+    <testcase classname="CancelLeakTest" name="removes_the_leak" time="5.9727"/>
+    <testcase classname="CancelLeakTest" name="leaves_a_clean_channel_alone" time="2.8492"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="CentsMathTest" skipped="0" tests="7" time="3.5763">
+    <testcase classname="CentsMathTest" name="cents_to_note_folds_octaves" time="2.1175"/>
+    <testcase classname="CentsMathTest" name="cents_to_note_stays_within_half_an_octave" time="0.047207"/>
+    <testcase classname="CentsMathTest" name="note_cents_is_the_median_of_the_note" time="0.05561"/>
+    <testcase classname="CentsMathTest" name="note_cents_needs_two_frames" time="0.0081539"/>
+    <testcase classname="CentsMathTest" name="sung_note_reports_the_octave" time="0.037297"/>
+    <testcase classname="CentsMathTest" name="sung_note_only_counts_sung_frames" time="0.022248"/>
+    <testcase classname="CentsMathTest" name="offset_at_follows_the_holds" time="1.2883"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="CompareResultsTest" skipped="0" tests="1" time="9.3861">
+    <testcase classname="CompareResultsTest" name="finds_each_kind_of_change" time="9.3861"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="DeployVectorsTest" skipped="0" tests="4" time="3.9914">
+    <testcase classname="DeployVectorsTest" name="parameters_are_the_deploy_decision" time="2.0653"/>
+    <testcase classname="DeployVectorsTest" name="reference_gives_every_state" time="0.21447"/>
+    <testcase classname="DeployVectorsTest" name="same_inputs_as_the_chosen_vectors" time="0.1929"/>
+    <testcase classname="DeployVectorsTest" name="takes_use_alzonas_part_file_tuning" time="1.5187"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="FeedbackMetricsTest" skipped="0" tests="4" time="3.79">
+    <testcase classname="FeedbackMetricsTest" name="scores_a_display_that_follows_the_notes" time="2.0347"/>
+    <testcase classname="FeedbackMetricsTest" name="always_green_tells_the_singer_nothing" time="0.15897"/>
+    <testcase classname="FeedbackMetricsTest" name="a_late_screen_is_the_display_shifted_by_whole_frames" time="0.094872"/>
+    <testcase classname="FeedbackMetricsTest" name="take_truth_judges_each_note_against_alzona" time="1.5015"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="FeedbackModelTest" skipped="0" tests="3" time="94.7179">
+    <testcase classname="FeedbackModelTest" name="model_gives_the_hand_made_states" time="92.5645"/>
+    <testcase classname="FeedbackModelTest" name="model_equals_reference_on_stress_input" time="0.13992"/>
+    <testcase classname="FeedbackModelTest" name="stress_input_takes_every_transition" time="2.0135"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="FeedbackReferenceTest" skipped="0" tests="6" time="4.6941">
+    <testcase classname="FeedbackReferenceTest" name="every_hand_made_case" time="2.3485"/>
+    <testcase classname="FeedbackReferenceTest" name="deviation_is_from_the_reference_grid" time="0.044036"/>
+    <testcase classname="FeedbackReferenceTest" name="deviation_wraps_at_half_a_semitone" time="0.010967"/>
+    <testcase classname="FeedbackReferenceTest" name="reference_can_change_every_frame" time="0.016939"/>
+    <testcase classname="FeedbackReferenceTest" name="count_down_keeps_a_run_through_one_stray_frame" time="0.025447"/>
+    <testcase classname="FeedbackReferenceTest" name="settings_become_frames" time="2.2482"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="LiveRuleTest" skipped="0" tests="3" time="3.9739">
+    <testcase classname="LiveRuleTest" name="example_from_its_help" time="2.5666"/>
+    <testcase classname="LiveRuleTest" name="window_is_15_whole_cents_of_any_semitone" time="0.010226"/>
+    <testcase classname="LiveRuleTest" name="wrong_note_on_pitch_is_green" time="1.3971"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="PartTuningTest" skipped="0" tests="3" time="10.2245">
+    <testcase classname="PartTuningTest" name="finds_each_parts_own_tuning" time="8.7172"/>
+    <testcase classname="PartTuningTest" name="measures_nearly_every_note" time="0.049038"/>
+    <testcase classname="PartTuningTest" name="finds_no_lag" time="1.4582"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="PitchMetricsTest" skipped="0" tests="2" time="4.4415">
+    <testcase classname="PitchMetricsTest" name="hand_worked_example" time="2.888"/>
+    <testcase classname="PitchMetricsTest" name="nothing_to_count_gives_nan" time="1.5535"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="PitchjsBridgeTest" skipped="0" tests="2" time="17.0865">
+    <testcase classname="PitchjsBridgeTest" name="pitchjs_hears_the_tone_to_a_cent" time="15.4124"/>
+    <testcase classname="PitchjsBridgeTest" name="same_frames_as_matlab_pitch" time="1.6741"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="SingingCheckTest" skipped="0" tests="7" time="139.0751">
+    <testcase classname="SingingCheckTest" name="finds_the_delay_to_the_sample" time="136.1925"/>
+    <testcase classname="SingingCheckTest" name="places_every_note_in_the_take" time="0.19676"/>
+    <testcase classname="SingingCheckTest" name="names_the_part_sung" time="0.16289"/>
+    <testcase classname="SingingCheckTest" name="measures_alzonas_tuning_on_her_part_file" time="0.038146"/>
+    <testcase classname="SingingCheckTest" name="measures_the_singer_against_a440_and_alzona" time="0.075488"/>
+    <testcase classname="SingingCheckTest" name="takes_the_leak_out" time="0.0057186"/>
+    <testcase classname="SingingCheckTest" name="writes_its_file_and_pictures" time="2.4035"/>
+  </testsuite>
+  <testsuite errors="0" failures="0" name="TrackPitchTest" skipped="0" tests="2" time="6.5678">
+    <testcase classname="TrackPitchTest" name="refines_between_whole_samples" time="3.4632"/>
+    <testcase classname="TrackPitchTest" name="noise_is_not_sung" time="3.1046"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,138 @@
+{
+  "made_by": "takecheck/measure_part_tuning.m (MATLAB 2026b), 2026-11-20 15:53",
+  "method": "Each part file as ALZONA plays it, measured exactly as singing_check.m measures her file tuning: takecheck/load_parts (the song's lag applied to every contours.json note), takecheck/track_pitch (MATLAB pitch(), NCF, 40 ms window, refined between samples; only clearly sung frames), the median pitch over the middle 20-85% of each note in cents from that note at A440 equal temperament, then the median over the part's notes. cents > 0 = sharp of A440. all_parts_cents is the median over every note of every part (her tuning when she plays them all, as alzona_tuning_cents in a take where she played every part).",
+  "songs": {
+    "bahay-kubo": {
+      "id": "bahay-kubo",
+      "title": "Bahay Kubo",
+      "dir": "bahay-kubo",
+      "song_lag_ms": 56.000000000000007,
+      "all_parts_cents": 0.36026975884741153,
+      "all_parts_notes_measured": 93,
+      "parts": {
+        "soprano": {
+          "cents": 2.0311429624376887,
+          "notes_measured": 53,
+          "notes": 54,
+          "contour_lag_ms": 52.000000000000007,
+          "cut_frames": -0
+        },
+        "alto": {
+          "cents": 0.21755441973922146,
+          "notes_measured": 40,
+          "notes": 40,
+          "contour_lag_ms": 60.000000000000007,
+          "cut_frames": 0
+        }
+      }
+    },
+    "isang-mundo": {
+      "id": "isang-mundo",
+      "title": "Isang Mundo, Isang Awit",
+      "dir": "isang-mundo",
+      "song_lag_ms": 12.000000000000011,
+      "all_parts_cents": -0.90172805433946657,
+      "all_parts_notes_measured": 326,
+      "parts": {
+        "soprano": {
+          "cents": -1.830719160935216,
+          "notes_measured": 168,
+          "notes": 170,
+          "contour_lag_ms": 12.000000000000011,
+          "cut_frames": 0
+        },
+        "alto": {
+          "cents": 1.5788713842069606,
+          "notes_measured": 158,
+          "notes": 158,
+          "contour_lag_ms": 12.000000000000011,
+          "cut_frames": 0
+        }
+      }
+    },
+    "lupang-hinirang": {
+      "id": "lupang-hinirang",
+      "title": "Lupang Hinirang",
+      "dir": "",
+      "song_lag_ms": 26.000000000000004,
+      "all_parts_cents": 4.7510502255723335,
+      "all_parts_notes_measured": 652,
+      "parts": {
+        "soprano": {
+          "cents": -1.9740974418440842,
+          "notes_measured": 206,
+          "notes": 212,
+          "contour_lag_ms": 22.000000000000007,
+          "cut_frames": -0
+        },
+        "alto": {
+          "cents": 2.8502552066706408,
+          "notes_measured": 166,
+          "notes": 177,
+          "contour_lag_ms": 52.000000000000007,
+          "cut_frames": 1
+        },
+        "tenor": {
+          "cents": 5.7363156921918126,
+          "notes_measured": 135,
+          "notes": 147,
+          "contour_lag_ms": 22.000000000000007,
+          "cut_frames": -0
+        },
+        "bass": {
+          "cents": 9.0979722642310641,
+          "notes_measured": 145,
+          "notes": 181,
+          "contour_lag_ms": 30,
+          "cut_frames": 0
+        }
+      }
+    },
+    "silent-night": {
+      "id": "silent-night",
+      "title": "Silent Night",
+      "dir": "silent-night",
+      "song_lag_ms": 27.000000000000004,
+      "all_parts_cents": 6.0107007600514581,
+      "all_parts_notes_measured": 619,
+      "parts": {
+        "soprano": {
+          "cents": 7.5481626637192347,
+          "notes_measured": 177,
+          "notes": 182,
+          "contour_lag_ms": 22.000000000000007,
+          "cut_frames": -0,
+          "cents_until_ends_at": 7.6116156106829962,
+          "notes_until_ends_at": 118
+        },
+        "alto": {
+          "cents": 4.9436672331245317,
+          "notes_measured": 181,
+          "notes": 188,
+          "contour_lag_ms": 22.000000000000007,
+          "cut_frames": -0,
+          "cents_until_ends_at": 4.4026551326055356,
+          "notes_until_ends_at": 126
+        },
+        "tenor": {
+          "cents": 4.4643365905433194,
+          "notes_measured": 159,
+          "notes": 165,
+          "contour_lag_ms": 32,
+          "cut_frames": 0,
+          "cents_until_ends_at": 4.64072675593064,
+          "notes_until_ends_at": 106
+        },
+        "bass": {
+          "cents": 11.054022726285449,
+          "notes_measured": 102,
+          "notes": 156,
+          "contour_lag_ms": 32,
+          "cut_frames": 0,
+          "cents_until_ends_at": 9.8577126015428469,
+          "notes_until_ends_at": 69
+        }
+      }
+    }
+  }
+}

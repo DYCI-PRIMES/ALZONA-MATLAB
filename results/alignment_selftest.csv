@@ -1,0 +1,9 @@
+case,method,segment,true_offset_s,found_offset_s,error_ms,segments_found,true_hold_song_s,found_hold_song_s,match,wave_corr,pass
+delay,new,1,0.137,0.137,0,1,NaN,NaN,0.696880154347621,0.953288888850615,1
+delay,old,1,0.137,0.14,3,1,NaN,NaN,0.696880154347622,NaN,1
+hold,new,1,0.137,0.137,0,2,30,30.023,0.694011359452335,0.95775851374042,1
+hold,new,2,0.487,0.487,0,2,30,30.023,0.694011359452335,0.950717410552902,1
+hold,old,1,0.137,0.49,353,1,30,NaN,0.4054526214524,NaN,0
+hold,old,2,0.487,0.49,3,1,30,NaN,0.4054526214524,NaN,0
+one part,new (alto only),1,0.137,0.137,0,1,NaN,NaN,0.724505097032074,0.953384682497446,1
+one part,old (soprano+alto),1,0.137,0.14,3,1,NaN,NaN,0.355964267292413,NaN,1

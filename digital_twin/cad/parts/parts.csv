@@ -1,0 +1,20 @@
+file,part_no,triangles,bbox_mm,volume_cm3,closed,open_edges,triangles_small_copy,mat_file,guess
+arm_wrist_hand_ALL.stl,1,181744,83 x 49 x 99,25.3711979321058,1,0,5999,arm_wrist_hand_ALL_p01.mat,"forearm tube half A (204 deg of a 75 mm tube, 99 mm long) - USED: forearm tube, front half"
+arm_wrist_hand_ALL.stl,2,175676,88 x 53 x 100,23.9968274549892,1,0,6000,arm_wrist_hand_ALL_p02.mat,"thick U-shaped half shell (88 mm, 100 mm long), identical to part 3 - probably the upper-arm segment below the sleeve (around servo D27); NOT placed (hidden inside the sleeve, fit unclear)"
+arm_wrist_hand_ALL.stl,3,175676,88 x 53 x 100,23.9968303717419,1,0,6000,arm_wrist_hand_ALL_p03.mat,copy of part 2 (other half) - NOT placed
+arm_wrist_hand_ALL.stl,4,150412,81 x 38 x 99,20.7398676579766,1,0,5999,arm_wrist_hand_ALL_p04.mat,"forearm tube half B (170 deg of a 75 mm tube, 99 mm long) - USED: forearm tube, back half"
+arm_wrist_hand_ALL.stl,5,55848,76 x 42 x 78,18.1348981695154,1,0,4000,arm_wrist_hand_ALL_p05.mat,"elbow fork (clevis) half: half ring 76 mm with two cheek tabs - USED: fork, front half"
+arm_wrist_hand_ALL.stl,6,50396,76 x 38 x 78,15.3995497972575,1,0,4000,arm_wrist_hand_ALL_p06.mat,"elbow fork (clevis) other half - USED: fork, back half"
+arm_wrist_hand_ALL.stl,7,44404,76 x 38 x 80,31.4286454756091,1,0,4000,arm_wrist_hand_ALL_p07.mat,"wrist housing half? (76 mm half dome with an inner bracket, 80 mm) - NOT placed (place unclear; forearm would be too long)"
+arm_wrist_hand_ALL.stl,8,43734,76 x 38 x 80,45.0651342321466,1,0,4000,arm_wrist_hand_ALL_p08.mat,wrist housing other half? (76 mm half dome with a servo block) - NOT placed
+arm_wrist_hand_ALL.stl,9,9224,86 x 85 x 159,268.378216478691,1,0,4000,arm_wrist_hand_ALL_p09.mat,"LEFT hand (fingers + thumb + wrist cylinder, solid model) - drawn as the mirror of part 10"
+arm_wrist_hand_ALL.stl,10,9224,86 x 85 x 159,268.378255682039,1,0,4000,arm_wrist_hand_ALL_p10.mat,"RIGHT hand (fingers + thumb + wrist cylinder, solid model) - USED: right hand"
+arm_wrist_hand_ALL.stl,11,4074,64 x 64 x 32,21.568007184569,1,0,4000,arm_wrist_hand_ALL_p11.mat,wrist turn adapter: 64 mm disc with two parallel plates (servo horn clamp?) - NOT placed (hidden)
+arm_wrist_hand_ALL.stl,12,2608,64 x 64 x 22,44.5771666899356,1,0,2608,arm_wrist_hand_ALL_p12.mat,wrist plate: 64 mm disc with a centre hole (bearing/end plate?) - NOT placed (hidden)
+belt_ALL_3_pieces.stl,1,79326,172 x 172 x 150,155.542958932338,1,0,4000,belt_ALL_3_pieces_p01.mat,"waist belt segment (133 deg arc of a 24 cm ring, 15 cm tall) - USED"
+belt_ALL_3_pieces.stl,2,79314,172 x 172 x 150,155.542949115533,1,0,4000,belt_ALL_3_pieces_p02.mat,waist belt segment (same part) - USED
+belt_ALL_3_pieces.stl,3,79310,172 x 172 x 150,155.542911963768,1,0,4000,belt_ALL_3_pieces_p03.mat,waist belt segment (same part) - USED
+elbow_cover_v3_ALL.stl,1,4686,54 x 37 x 58,14.254764047813,1,0,4000,elbow_cover_v3_ALL_p01.mat,elbow cover half (part of a ~55 mm band around the elbow axle) - USED as the elbow ball
+elbow_cover_v3_ALL.stl,2,4612,54 x 37 x 58,14.2598615050494,1,0,4000,elbow_cover_v3_ALL_p02.mat,elbow cover other half - USED as the elbow ball
+elbow_cover_v3_ALL.stl,3,3128,41 x 41 x 19,4.21244316994167,1,0,3128,elbow_cover_v3_ALL_p03.mat,"round cap 41 mm (end of the elbow axle) - USED, outside the fork cheek"
+elbow_cover_v3_ALL.stl,4,3128,41 x 41 x 19,4.21244316994166,1,0,3128,elbow_cover_v3_ALL_p04.mat,round cap 41 mm (other side) - USED

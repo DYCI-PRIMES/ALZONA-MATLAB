@@ -1,0 +1,35 @@
+
+	Sponsored License -- for use in support of a program or activity sponsored by MathWorks.
+	Not for government, commercial or other non-sponsored organizational use.
+
+               case                        true_offsets_s                 found_offsets_s            true_holds_song_s        found_holds_song_s    notes    notes_offset_wrong    worst_note_error_ms     match     min_wave_corr    pass 
+    ___________________________    _______________________________    _______________________    _________________________    __________________    _____    __________________    ___________________    _______    _____________    _____
+
+    "like 18:05 (alto)"            "-0.1150 0.1340"                   "-0.1150 0.1340"           "22.7500"                    "22.8750"              328             0                          0         0.45433       0.95068       true 
+    "like 18:08 (soprano+alto)"    "-0.1270 -0.0370 0.0570 0.1680"    "-0.1270 0.0570 0.1680"    "22.7600 22.7900 56.1300"    "22.9070 56.2030"      328             0                 2.7756e-14          0.6456        0.9427       true 
+
+player_hold_selftest: every note of both fake takes got the right offset
+player_hold_selftest 31 s
+            take             max_tap    max_tap_delay_ms    loudness_ratio    one_gain_left    leak_share_before    leak_share_after
+    _____________________    _______    ________________    ______________    _____________    _________________    ________________
+
+    "2026-11-18_16-00-12"    0.31027        -18.917            0.52942           -0.10033           0.54603            0.0019422    
+    "2026-11-19_18-05-36"     9.3454        0.16667             1.2979          0.0043322           0.62035             0.011139    
+    "2026-11-19_18-08-48"     1.7187         2.2708             1.2129          0.0012891           0.65968            0.0024261    
+    "2026-11-19_18-10-46"    0.30857        0.20833             1.2264         2.6293e-06           0.52211            0.0012576    
+
+leak_gain_check 31 s
+2026-11-18_16-00-12_Isang-Mundo-Isang-Awit_soprano-alto: 0 hold(s), match 0.886 -> 0.886, ALZONA on her notes 59% -> 59%, ALZONA tuning -0.9 c (files; -0.8 c in the take), singer on 
+2026-11-19_18-05-36_Isang-Mundo-Isang-Awit_alto: 1 hold(s), match 0.214 -> 0.730, ALZONA on her notes 44% -> 57%, ALZONA tuning +1.6 c (files; +1.6 c in the take), singer on alto
+2026-11-19_18-08-48_Isang-Mundo-Isang-Awit_soprano-alto: 2 hold(s), match 0.306 -> 0.793, ALZONA on her notes 46% -> 59%, ALZONA tuning -0.9 c (files; -0.8 c in the take), singer on alto
+2026-11-19_18-10-46_Lupang-Hinirang_soprano-alto-tenor-bass: 0 hold(s), match 0.327 -> 0.655, ALZONA on her notes 76% -> 78%, ALZONA tuning +4.8 c (files; +8.4 c in the take), singer on soprano
+                                take                                 holds    alignment_before    alignment    on_her_notes_after    alzona_tuning_cents    singer_sang    tuning_vs_a440_cents    within_15_a440    within_15_alzona    within_25_alzona    within_50_alzona
+    _____________________________________________________________    _____    ________________    _________    __________________    ___________________    ___________    ____________________    ______________    ________________    ________________    ________________
+
+    "2026-11-18_16-00-12_Isang-Mundo-Isang-Awit_soprano-alto"          0           0.8858           0.8858          0.59119               -0.90173           ""                      NaN                  NaN                NaN                 NaN                 NaN     
+    "2026-11-19_18-05-36_Isang-Mundo-Isang-Awit_alto"                  1          0.21413          0.72973          0.57385                 1.5789           "alto"                  2.5              0.40952                0.4             0.60952             0.79048     
+    "2026-11-19_18-08-48_Isang-Mundo-Isang-Awit_soprano-alto"          2          0.30577          0.79299           0.5867               -0.90173           "alto"               11.269              0.29524            0.30476             0.49524             0.59048     
+    "2026-11-19_18-10-46_Lupang-Hinirang_soprano-alto-tenor-bass"      0          0.32732          0.65533          0.78357                 4.7511           "soprano"            9.7785              0.16842            0.15789             0.27368             0.42105     
+
+analyze_all_takes 344 s
+exit 0

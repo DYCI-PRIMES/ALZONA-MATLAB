@@ -1,0 +1,5 @@
+take,song,alzona_sang,alignment,singer_sang,notes,notes_heard,tuning_vs_a440_cents,median_error_cents,within_25,within_50,off_notes
+2026-11-18_16-00-12_Isang-Mundo-Isang-Awit_soprano-alto,"Isang Mundo, Isang Awit",soprano+alto,0.885796375792859,soprano,170,75,-4.52498442572042,19.2011026736168,0.546666666666667,0.76,18
+2026-11-19_18-05-36_Isang-Mundo-Isang-Awit_alto,"Isang Mundo, Isang Awit",alto,0.214127195612575,alto,158,133,4.42468028944938,20.7670078627863,0.533834586466165,0.759398496240602,32
+2026-11-19_18-08-48_Isang-Mundo-Isang-Awit_soprano-alto,"Isang Mundo, Isang Awit",soprano+alto,0.305767420137201,soprano,170,110,-7.35889104014494,39.3010954367577,0.354545454545455,0.527272727272727,52
+2026-11-19_18-10-46_Lupang-Hinirang_soprano-alto-tenor-bass,"Lupang Hinirang",soprano+alto+tenor+bass,0.327323975480688,alto,177,92,13.7148593720629,24.5269882838577,0.510869565217391,0.717391304347826,26

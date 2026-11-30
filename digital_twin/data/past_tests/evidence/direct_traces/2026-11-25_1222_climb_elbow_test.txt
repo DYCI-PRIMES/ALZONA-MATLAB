@@ -1,0 +1,64 @@
+# Direct serial trace, 25 Nov 2026, climb_elbow_test.py (session 05e46c7f.jsonl L10843, result recorded 2026-11-25T04:24:05.280Z UTC).
+# The backend was stopped; the script opened COM5 itself. Firmware running: 0dfe4a3d (see firmware_windows_24_26nov.csv;
+# the backend restart right after this trace is arduino.log L2553 12:23:31). Lines "t R <deg> deg <out> %" = time since the script
+# started, right arm angle (encoder) and output (%) from the firmware's "status" reply. Raw tool output follows.
+stopped backend 17788
+stopped backend 11372
+  0.1s Unknown command
+  0.1s Unknown command
+  0.5s >>> cstatus
+  0.6s Climb: angle 152.9 deg  speed 0 (target 0)  limits -200000...200000  inv N  encInv N
+  0.6s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  1.6s >>> c-
+  1.6s > Climb -> 147.9 deg at up to 20%
+  1.8s > Climb reached 148.7 deg (holding)
+  1.9s >>> cstatus
+  1.9s Climb: angle 148.0 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  2.0s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  2.3s >>> cstatus
+  2.3s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  2.3s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  2.6s >>> cstatus
+  2.6s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  2.6s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  2.9s >>> cstatus
+  3.0s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  3.0s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  3.3s >>> cstatus
+  3.3s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  3.3s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  3.6s >>> cstatus
+  3.6s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  3.7s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  4.0s >>> cstatus
+  4.0s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  4.0s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  4.3s >>> cstatus
+  4.3s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  4.3s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  4.7s >>> cstatus
+  4.7s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  4.7s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  5.0s >>> cstatus
+  5.0s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.9 (holding)  inv N  encInv N
+  5.0s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  5.6s >>> cs
+  5.6s > Climb -> 147.7 deg at up to 20%
+  5.6s CLIMB: stopped, holding where it is
+  5.6s > Climb reached 147.7 deg (holding)
+  6.5s >>> cstatus
+  6.5s Climb: angle 147.7 deg  speed -3 (target -3)  limits -200000...200000  goal 147.7 (holding)  inv N  encInv N
+  6.5s Limit switches: TOP (D15) open   BOTTOM (D14) open
+  7.4s >>> sv 26
+  7.4s SV D26 at 90  (rest 90)
+  8.3s >>> sv 26 0
+  8.3s SV D26: 90 -> 0
+  9.6s SV DONE (arm motors not moved)
+ 11.4s >>> sv 26
+ 11.4s SV D26 at 0  (rest 90)
+ 12.2s >>> sv 26 40
+ 12.2s SV D26: 0 -> 40
+ 12.8s SV DONE (arm motors not moved)
+ 15.3s >>> sv 26
+ 15.3s SV D26 at 40  (rest 90)
+backend up | robot: True

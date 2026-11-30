@@ -1,0 +1,47 @@
+event,code,kind,cases_printing_it,cases
+SETUP,1,plain,30,nominalMano fixClimbOverflow climbBlocked encoderDead armHeavyAbort armLocked bowAlone stopMidMano estopMidMano cstopBow commandsBusy busyWhileReturning busyClimb stopDuringBow chOnBottom armLockedNoBow telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+GOTO,10,motor,29,nominalMano fixClimbOverflow climbBlocked encoderDead armHeavyAbort armLocked bowAlone stopMidMano estopMidMano cstopBow commandsBusy busyWhileReturning busyClimb stopDuringBow armLockedNoBow telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+REACHED,20,motor,7,armHeavyAbort stopMidMano cstopBow commandsBusy busyWhileReturning stopDuringBow armLockedNoBow
+ABORT_RUNAWAY,30,motor,0,
+ABORT_STALL,40,motor,0,
+ABORT_SILENT,50,motor,16,climbBlocked encoderDead telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+ABORT_MANO_SILENT,60,motor,2,armLocked armLockedNoBow
+ABORT_MANO_LAG,70,motor,1,armHeavyAbort
+AT_LIMIT,80,motor,0,
+SET_ZERO,90,motor,9,nominalMano fixClimbOverflow encoderDead bowAlone commandsBusy telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11
+TOP_STOP,101,plain,4,nominalMano fixClimbOverflow armHeavyAbort bowAlone
+BOTTOM_STOP,102,plain,30,nominalMano fixClimbOverflow climbBlocked encoderDead armHeavyAbort armLocked bowAlone stopMidMano estopMidMano cstopBow commandsBusy busyWhileReturning busyClimb stopDuringBow chOnBottom armLockedNoBow telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+TOP_REFUSE,103,plain,0,
+BOTTOM_REFUSE,104,plain,9,climbBlocked chOnBottom telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun14
+CLIMB_HOLD,105,plain,7,stopMidMano cstopBow commandsBusy busyWhileReturning stopDuringBow armLockedNoBow telemetryRun12
+CLIMB_DONE_BOTTOM,106,plain,9,nominalMano fixClimbOverflow encoderDead bowAlone commandsBusy telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11
+CLIMB_DONE_TOP,107,plain,4,nominalMano fixClimbOverflow armHeavyAbort bowAlone
+CLIMB_NO_BOTTOM,108,plain,0,
+CLIMB_NO_TOP,109,plain,0,
+ESTOP,110,plain,2,estopMidMano busyWhileReturning
+CLIMB_STOPPED_HOLD,111,plain,2,cstopBow armLockedNoBow
+CLIMB_ALREADY_STOPPED,112,plain,1,telemetryRun07
+CH_BOTTOM_AWAY,113,plain,0,
+MANO_START,201,plain,11,nominalMano fixClimbOverflow climbBlocked encoderDead armHeavyAbort armLocked stopMidMano estopMidMano commandsBusy busyWhileReturning armLockedNoBow
+BUSY_D,202,plain,1,busyWhileReturning
+ALREADY,203,plain,3,commandsBusy telemetryRun01 telemetryRun06
+BUSY_CLIMB,204,plain,1,busyClimb
+BUSY_MANO,205,plain,1,commandsBusy
+CLIMB_BOW_START,206,plain,18,bowAlone cstopBow busyClimb stopDuringBow telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+BOW_GOING_DOWN,220,who,10,nominalMano fixClimbOverflow encoderDead armHeavyAbort bowAlone telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12
+BOW_CANNOT_DOWN,222,who,0,
+BOW_TOP_ALREADY,224,who,0,
+BOW_NO_TOP,226,who,0,
+BOW_AT_TOP,228,who,4,nominalMano fixClimbOverflow armHeavyAbort bowAlone
+BOW_STOPPED_EARLY,230,who,16,climbBlocked encoderDead telemetryRun01 telemetryRun02 telemetryRun03 telemetryRun04 telemetryRun05 telemetryRun06 telemetryRun07 telemetryRun08 telemetryRun09 telemetryRun10 telemetryRun11 telemetryRun12 telemetryRun13 telemetryRun14
+BOW_NO_BOTTOM,232,who,0,
+MANO_WRIST_BACK,240,plain,5,nominalMano fixClimbOverflow climbBlocked encoderDead commandsBusy
+SIDE_FAIL_BACK,241,plain,1,armHeavyAbort
+SIDE_FAIL_STOP,242,plain,2,armLocked armLockedNoBow
+SIDE_BACK_AT_START,243,plain,5,nominalMano fixClimbOverflow climbBlocked encoderDead armHeavyAbort
+MANO_ARM_DONE_WAIT,244,plain,2,nominalMano armHeavyAbort
+MANO_DONE,245,plain,1,nominalMano
+STOP,250,plain,3,stopMidMano busyWhileReturning stopDuringBow
+ARMS_DONE,251,plain,2,stopMidMano stopDuringBow
+RS_STOP,253,plain,1,commandsBusy
+UNKNOWN,999,plain,0,

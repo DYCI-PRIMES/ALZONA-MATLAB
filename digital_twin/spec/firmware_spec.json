@@ -1,0 +1,582 @@
+{
+ "constants": [
+  {
+   "name": "ARM_INITIAL_DEG",
+   "value": "0.0",
+   "unit": "deg",
+   "line": 334,
+   "meaning": "restAtStart(m) calls stopMotor only when armStartDeg(m)==ARM_INITIAL_DEG (1037). For the right arm this is always true, since R_START_DEG is also 0."
+  },
+  {
+   "name": "R_START_DEG",
+   "value": "0.0",
+   "unit": "deg",
+   "line": 335,
+   "meaning": "armStartDeg(rightMotor) (1034). Used as the elbow-start reference (1892), the down-ramp goal (1931) and the sideFailed test/return goal (1859-1860)."
+  },
+  {
+   "name": "MANO_TARGET_DEG",
+   "value": "120.0",
+   "unit": "deg",
+   "line": 336,
+   "meaning": "rightSide.upDeg (1711). Goal of the up ramp (startSide 1833)."
+  },
+  {
+   "name": "MANO_ARM_SPEED",
+   "value": "8",
+   "unit": "% duty",
+   "line": 341,
+   "meaning": "spd passed to goToAngle in manoRampStart (1648), so posMaxSpeed=8. It has NO effect on the output: posReached is forced true (1649), so only the hold law runs, and posMaxSpeed is read only in the moving branch (828). It appears only in the print '> Right -> X deg at up to 8%'."
+  },
+  {
+   "name": "MANO_ARM_UP_DEG_S",
+   "value": "30.0",
+   "unit": "deg/s",
+   "line": 344,
+   "meaning": "Speed at which the up-ramp target slides (1833). 0 to 120 deg takes 4000 ms, so rampMs=4000. The comment '~4 s for 115 deg' is stale."
+  },
+  {
+   "name": "MANO_ARM_DOWN_DEG_S",
+   "value": "6.0",
+   "unit": "deg/s",
+   "line": 345,
+   "meaning": "Speed at which the down-ramp target slides (1931). About 120 to 0 deg takes about 20000 ms (rampMs = |0-from|/6*1000)."
+  },
+  {
+   "name": "MANO_ELBOW_FROM_DEG",
+   "value": "40.0",
+   "unit": "deg",
+   "line": 346,
+   "meaning": "In S_ARM_UP the elbow target is latched to 120 once motorAngle(right)-0 >= 40 (1892-1893). With the quantisation that means right count >= 59 (40.07 deg; 58 counts = 39.39 deg)."
+  },
+  {
+   "name": "MANO_LEAD_DEG",
+   "value": "8.0",
+   "unit": "deg",
+   "line": 347,
+   "meaning": "The ramp target is clamped to <= here+8 going up and >= here-8 going down (1690-1691). It can be pulled BACK when the arm lags."
+  },
+  {
+   "name": "MANO_LAG_MS",
+   "value": "1500",
+   "unit": "ms",
+   "line": 348,
+   "meaning": "Ramp lag guard: abort when |manoTarget-here| > 3.0 deg AND (long)(now-manoLastMoveMs) > 1500 (1697)."
+  },
+  {
+   "name": "defaultSpeed",
+   "value": "20 (global int, set by 'speed <n>' at 2679)",
+   "unit": "% duty",
+   "line": 353,
+   "meaning": "goToAngle default when spd<0 and deg!=0 (713). Not used by the right mano."
+  },
+  {
+   "name": "returnSpeed",
+   "value": "5 (global int, set by 'rspeed <n>' at 2680, accepted during a mano)",
+   "unit": "% duty",
+   "line": 354,
+   "meaning": "posMaxSpeed of the right arm's return in sideFailed (1860), d/x/stop/home bothToStart (1052) and ls/rs (2633). posMaxSpeed = max(clamp(returnSpeed,0,100),5)."
+  },
+  {
+   "name": "rampStep",
+   "value": "3 (global int, never changed)",
+   "unit": "% per 10 ms motor tick",
+   "line": 355,
+   "meaning": "Slew limit of m.current toward m.target in rampMotor (590-596)."
+  },
+  {
+   "name": "JOG_DEG",
+   "value": "5.0",
+   "unit": "deg",
+   "line": 359,
+   "meaning": "Used by c+/c- and the k/m nudges. Not used by the mano."
+  },
+  {
+   "name": "R_TARGET_OFFSET",
+   "value": "20",
+   "unit": "deg",
+   "line": 364,
+   "meaning": "Added only to 'ra <deg>' targets (2644). Not used by the mano."
+  },
+  {
+   "name": "R_MIN_DEG / R_MAX_DEG",
+   "value": "-90 / 150",
+   "unit": "deg",
+   "line": 368,
+   "meaning": "Right-arm soft limits. goToAngle constrains deg to them (711); enforceLimits uses them (864-865)."
+  },
+  {
+   "name": "limitsOn",
+   "value": "true (never changed anywhere)",
+   "unit": "bool",
+   "line": 369,
+   "meaning": "Enables the clamp in goToAngle (711) and enforceLimits (861)."
+  },
+  {
+   "name": "R_MOTOR_INVERT / R_ENCODER_INVERT",
+   "value": "false / false",
+   "unit": "bool",
+   "line": 373,
+   "meaning": "Right arm: + output drives RPWM D36 (pwm ch 2), and the count is not negated. + angle = up/forward (332)."
+  },
+  {
+   "name": "climbSpeed",
+   "value": "35 (global int, set by 'cspeed' at 2750)",
+   "unit": "% duty",
+   "line": 377,
+   "meaning": "posMaxSpeed for climbStartUp (983), climbHoldHere (974), cs, c+ and c-."
+  },
+  {
+   "name": "climbReturnSpeed",
+   "value": "35 (global int, set by 'crspeed' at 2753)",
+   "unit": "% duty",
+   "line": 378,
+   "meaning": "posMaxSpeed for climbStartDown (989) and ch."
+  },
+  {
+   "name": "CLIMB_RUN_DEG",
+   "value": "100000.0",
+   "unit": "deg (climb)",
+   "line": 390,
+   "meaning": "A run aims at here-100000 (up, 983) or here+100000 (down, 989), so only a switch, a guard or a timeout ends it. aerr ~1e5 at the start of a run triggers the int16 issue at 827 (see open questions)."
+  },
+  {
+   "name": "C_TARGET_OFFSET",
+   "value": "20",
+   "unit": "deg",
+   "line": 391,
+   "meaning": "Used by 'ca' only (2720)."
+  },
+  {
+   "name": "C_MIN_DEG / C_MAX_DEG",
+   "value": "-200000 / +200000 (= -/+2*CLIMB_RUN_DEG)",
+   "unit": "deg",
+   "line": 392,
+   "meaning": "Climb soft limits. In practice there is none."
+  },
+  {
+   "name": "C_ENC_SILENT_MS",
+   "value": "1500 (uint16)",
+   "unit": "ms",
+   "line": 397,
+   "meaning": "Encoder-silent abort time for the climb in updatePosition's moving branch (841)."
+  },
+  {
+   "name": "SWITCH_SURE",
+   "value": "3 (uint8)",
+   "unit": "10 ms samples",
+   "line": 400,
+   "meaning": "A switch event fires when its counter == 3 (675, 682). The 'sure' state is counter >= 3 (722, 726, 996, 1008, 1796)."
+  },
+  {
+   "name": "SWITCH_BACKOFF_DEG",
+   "value": "4.0",
+   "unit": "deg (climb)",
+   "line": 403,
+   "meaning": "After a TOP event: posTarget += 4, i.e. 4 deg below the top (679). After a BOTTOM event with goingDown: posTarget -= 4 (688). For runs DOWN, climbService turns the motor off in the same pass (1010-1013), so no back-off hold happens there."
+  },
+  {
+   "name": "C_MOTOR_INVERT / C_ENCODER_INVERT",
+   "value": "false / false",
+   "unit": "bool",
+   "line": 406,
+   "meaning": "Climb: + output drives RPWM D39 (pwm ch 4). Climb sign: + = DOWN, - = CLIMBING (375). The comments (404-406) describe flips, but the live values are false/false."
+  },
+  {
+   "name": "LIMIT_TOP_PIN / LIMIT_BOTTOM_PIN",
+   "value": "15 / 14",
+   "unit": "pin",
+   "line": 410,
+   "meaning": "INPUT_PULLUP (618-619); pressed = LOW (614-615); normally-open switches to GND (41-42). TOP stops - (climbing) motion and BOTTOM stops + (down) motion. Lines 410-411."
+  },
+  {
+   "name": "Right BTS7960 pins",
+   "value": "R_RPWM 36 = pwm ch 2 = chFwd; R_LPWM 37 = ch 3 = chRev; R_EN 38 (R_EN+L_EN tied)",
+   "unit": "pin",
+   "line": 418,
+   "meaning": "Lines 418-420, 465, 534. EN is held HIGH from armsSetup (1101) on and never cleared again."
+  },
+  {
+   "name": "Climb BTS7960 pins",
+   "value": "C_RPWM 39 = ch 4 = chFwd; C_LPWM 40 = ch 5 = chRev; C_EN 41",
+   "unit": "pin",
+   "line": 421,
+   "meaning": "Lines 421-423, 465, 536."
+  },
+  {
+   "name": "R_ENC_A / R_ENC_B",
+   "value": "29 / 30 (encoder id 1)",
+   "unit": "pin",
+   "line": 427,
+   "meaning": "Polled in the Timer2 ISR (508-512)."
+  },
+  {
+   "name": "C_ENC_A / C_ENC_B",
+   "value": "43 / 42 (encoder id 2)",
+   "unit": "pin",
+   "line": 429,
+   "meaning": "Polled in the Timer2 ISR."
+  },
+  {
+   "name": "ENCODER_CPR",
+   "value": "28.0",
+   "unit": "counts per motor-shaft rev (x4 decode)",
+   "line": 437,
+   "meaning": "HD Hex encoder."
+  },
+  {
+   "name": "R_GEAR_RATIO",
+   "value": "(76/21)*(68/13) = 5168/273 = 18.930403",
+   "unit": "ratio",
+   "line": 439,
+   "meaning": "Right shoulder, UltraPlanetary 4:1 + 5:1 (actual ratios)."
+  },
+  {
+   "name": "C_GEAR_RATIO",
+   "value": "(68/13)^2 = 4624/169 = 27.360947",
+   "unit": "ratio",
+   "line": 440,
+   "meaning": "Climb 5:1 + 5:1 (26 Nov 2026)."
+  },
+  {
+   "name": "rightMotor.countsPerDeg (derived)",
+   "value": "28*18.930403/360 = 1.4723647 (single); 1 count = 0.679180 deg",
+   "unit": "counts/deg",
+   "line": 534,
+   "meaning": "motorAngle = readCount/countsPerDeg (549-551). The arm angle is quantised to 0.679 deg."
+  },
+  {
+   "name": "climbMotor.countsPerDeg (derived)",
+   "value": "28*27.360947/360 = 2.1280736; 1 count = 0.469909 deg",
+   "unit": "counts/deg",
+   "line": 536,
+   "meaning": "Climb angle conversion."
+  },
+  {
+   "name": "PWM_STEPS",
+   "value": "100",
+   "unit": "steps",
+   "line": 443,
+   "meaning": "Software PWM resolution: 1 step = 1 %. The counter runs 0..99 (505)."
+  },
+  {
+   "name": "Timer2 soft PWM",
+   "value": "TCCR2A=CTC, TCCR2B prescaler 8 (2 MHz), OCR2A=99 -> ISR 20 kHz; PWM period 100 ticks = 5 ms = 200 Hz",
+   "unit": "Hz",
+   "line": 524,
+   "meaning": "Lines 524-527. The team's '20 kHz' is the ISR tick; the motor PWM carrier is 200 Hz with 1 % steps. The same ISR decodes all 3 encoders at 20 kHz."
+  },
+  {
+   "name": "QUAD_TABLE",
+   "value": "{0,-1,1,0, 1,0,0,-1, -1,0,0,1, 0,1,-1,0}; index = 4*prev + new, state = 2*A + B",
+   "unit": "counts",
+   "line": 474,
+   "meaning": "x4 decode. 00->10->11->01->00 (A leads B) gives +1 per edge; a 2-bit jump counts 0."
+  },
+  {
+   "name": "RAMP_INTERVAL_MS",
+   "value": "10 (uint16)",
+   "unit": "ms",
+   "line": 444,
+   "meaning": "updateArmMotors does its work when millis()-lastRampMs >= 10, then sets lastRampMs = that millis() (882-883)."
+  },
+  {
+   "name": "POS_KP",
+   "value": "1.0",
+   "unit": "% per deg",
+   "line": 447,
+   "meaning": "Moving branch: spd = (int)(aerr*POS_KP) (827)."
+  },
+  {
+   "name": "POS_MIN_SPEED",
+   "value": "5",
+   "unit": "% duty",
+   "line": 448,
+   "meaning": "Lower clamp of spd (828) and floor of posMaxSpeed (738)."
+  },
+  {
+   "name": "POS_TOLERANCE",
+   "value": "1.0",
+   "unit": "deg",
+   "line": 449,
+   "meaning": "Reached when aerr <= 1 (781). Hold law has no P/I update when aerr <= 1 (792). Direction band of +/-1 in enforceSwitches (664, 666) and goToAngle (722, 726). sideFailed test '> 1' (1859). 2*POS_TOLERANCE = 2 deg = mano ramp end window (1703)."
+  },
+  {
+   "name": "HOLD_KP",
+   "value": "2.0",
+   "unit": "% per deg",
+   "line": 452,
+   "meaning": "Hold-law P gain (794, 796)."
+  },
+  {
+   "name": "HOLD_KI",
+   "value": "0.05",
+   "unit": "% per deg per updatePosition call (10 ms tick); not scaled by dt",
+   "line": 453,
+   "meaning": "Integral gain in hold (793) and moving (824) branches."
+  },
+  {
+   "name": "HOLD_I_ZONE",
+   "value": "15.0",
+   "unit": "deg",
+   "line": 454,
+   "meaning": "Moving branch integrates only when aerr<15 or slow (821). Climb error clamp +/-15, so at most 0.75 %/tick (823). Encoder-silent guard in updatePosition needs posStartErr >= 15 (838)."
+  },
+  {
+   "name": "HOLD_STUCK_MS",
+   "value": "300 (uint16)",
+   "unit": "ms",
+   "line": 455,
+   "meaning": "Arm: stuck = no count change for > 300 ms (812). Climb: slow = stuck = no 13-count progress toward the target for > 300 ms (817-818)."
+  },
+  {
+   "name": "HOLD_MAX_SPEED",
+   "value": "60",
+   "unit": "% duty",
+   "line": 456,
+   "meaning": "holdI clamp in the moving branch (824). Target clamp in the moving branch (830). Hold cap when not in a mano (790). Stall-guard level |current| >= 60 (832)."
+  },
+  {
+   "name": "POS_RUNAWAY_DEG",
+   "value": "20.0",
+   "unit": "deg",
+   "line": 457,
+   "meaning": "Moving branch aborts when aerr > posStartErr + 20 (802)."
+  },
+  {
+   "name": "POS_STALL_MS",
+   "value": "1500 (uint16)",
+   "unit": "ms",
+   "line": 458,
+   "meaning": "Moving branch aborts when stuck and |current| has been >= 60 for > 1500 ms (832-835)."
+  },
+  {
+   "name": "ENC_SILENT_OUT",
+   "value": "20",
+   "unit": "% duty",
+   "line": 459,
+   "meaning": "Encoder-silent guards arm when |current - moveStartOut| >= 20 (839, 1675)."
+  },
+  {
+   "name": "ENC_SILENT_MS",
+   "value": "300 (uint16)",
+   "unit": "ms",
+   "line": 460,
+   "meaning": "Silent abort time for the arms in updatePosition (841) and in manoRampService (1677)."
+  },
+  {
+   "name": "C_PROGRESS_COUNTS",
+   "value": "13 (= 6.109 deg climb)",
+   "unit": "counts",
+   "line": 612,
+   "meaning": "Climb 'progress' = >= 13 counts toward the target since cProgCount (815-816). Otherwise it is slow/stuck after 300 ms. 13 counts per 300 ms = 43.3 counts/s = 20.4 deg/s of climb output."
+  },
+  {
+   "name": "MANO_HOLD_MAX",
+   "value": "35",
+   "unit": "% duty",
+   "line": 770,
+   "meaning": "Hold-law cap and integrator clamp for rightMotor while rightSide.phase != S_IDLE (789-790). In a mano, holdI is not updated while |out| >= 35 (795-796). The moving branch is not capped by it (830, +/-60)."
+  },
+  {
+   "name": "LIMIT_HOLD_MARGIN",
+   "value": "3.0",
+   "unit": "deg",
+   "line": 858,
+   "meaning": "enforceLimits margin while posMode (863). Right arm: cut at a >= 153 with + drive or a <= -93 with - drive."
+  },
+  {
+   "name": "climbOnBottom / climbRestsOnBottom window (literal)",
+   "value": "30.0",
+   "unit": "deg",
+   "line": 684,
+   "meaning": "climbOnBottom = goingDown || !posMode || |here| < 30 (684). climbRestsOnBottom also needs |angle| < 30 (996)."
+  },
+  {
+   "name": "MANO_TOP_PAUSE_MS",
+   "value": "3000",
+   "unit": "ms",
+   "line": 1553,
+   "meaning": "S_TOP_PAUSE duration (1916)."
+  },
+  {
+   "name": "MANO_CLIMB_TOP_MS",
+   "value": "3000",
+   "unit": "ms",
+   "line": 1557,
+   "meaning": "MC_TOP_WAIT duration before the climb goes down (1806)."
+  },
+  {
+   "name": "MANO_CLIMB_UP_MAX_MS",
+   "value": "35000",
+   "unit": "ms",
+   "line": 1558,
+   "meaning": "MC_UP timeout counted from manoClimbStart: climbHoldHere, then MC_TOP_WAIT (1793-1795). The comment says up takes 14-23 s."
+  },
+  {
+   "name": "MANO_CLIMB_DOWN_MAX_MS",
+   "value": "20000",
+   "unit": "ms",
+   "line": 1559,
+   "meaning": "MC_DOWN timeout: climbHoldHere, then MC_IDLE (1812-1816). The comment says down takes 6-8 s."
+  },
+  {
+   "name": "MC_IDLE / MC_UP / MC_TOP_WAIT / MC_DOWN",
+   "value": "0 / 1 / 2 / 3",
+   "unit": "enum (uint8 manoClimb, 1565; uint32 manoClimbAt, 1566)",
+   "line": 1560,
+   "meaning": "Mano-climb states."
+  },
+  {
+   "name": "RIGHT_SERVO_PIN",
+   "value": "26",
+   "unit": "pin",
+   "line": 1327,
+   "meaning": "Servo rightServo = the RIGHT ELBOW of the mano = manoServos[0] (1588)."
+  },
+  {
+   "name": "RIGHT_ELBOW_ON",
+   "value": "true",
+   "unit": "bool",
+   "line": 1331,
+   "meaning": "rightServo is attached (2523)."
+  },
+  {
+   "name": "RIGHT_SERVO_MIN_US / max",
+   "value": "544 / 2400 (2400 is a literal at 2523)",
+   "unit": "us",
+   "line": 1338,
+   "meaning": "rightServo.attach(26,544,2400). write(a), with a < 544 taken as an angle and clamped to 0..180, sends 544 + floor(a*1856/180) us: 0->544, 40->956, 90->1472, 120->1781, 150->2090 us. D27 and D8 use attach(pin) (2529-2530), whose defaults are the same 544/2400."
+  },
+  {
+   "name": "RIGHT_REST_ANGLE",
+   "value": "40 (~956 us)",
+   "unit": "servo write deg (0-180)",
+   "line": 1339,
+   "meaning": "Elbow rest = manoServos[0].rest = rightSide.rest. Also written by servoPose in cancelServoMoves (2512)."
+  },
+  {
+   "name": "RIGHT_ACTION_ANGLE",
+   "value": "10",
+   "unit": "servo deg",
+   "line": 1340,
+   "meaning": "rightSide.action. Dance only; unused by the mano."
+  },
+  {
+   "name": "MANO_ELBOW_ANGLE",
+   "value": "120 (~1781 us)",
+   "unit": "servo deg",
+   "line": 1575,
+   "meaning": "Elbow 'up' = manoServos[0].up."
+  },
+  {
+   "name": "RIGHT_ELBOW_PIN",
+   "value": "27",
+   "unit": "pin",
+   "line": 1576,
+   "meaning": "Servo rightElbowServo, which is NOT the elbow: it is the servo 'below the shoulder' ('RIGHT UPPER ARM', 2217) = manoServos[1], rest 90, up 90, so the mano never moves it."
+  },
+  {
+   "name": "RIGHT_WRIST_PIN",
+   "value": "8",
+   "unit": "pin",
+   "line": 1577,
+   "meaning": "Servo rightWristServo = manoServos[2]."
+  },
+  {
+   "name": "MANO_WRIST_ANGLE",
+   "value": "150 (~2090 us)",
+   "unit": "servo deg",
+   "line": 1581,
+   "meaning": "Wrist 'up'. Wrist rest = 90 (~1472 us) (1590)."
+  },
+  {
+   "name": "manoServos[] table",
+   "value": "[0] &rightServo D26 rest 40 up 120; [1] &rightElbowServo D27 rest 90 up 90; [2] &rightWristServo D8 rest 90 up 150; holdMs 0 (unused)",
+   "unit": "servo deg",
+   "line": 1586,
+   "meaning": "pos/target start at 0 and are set to rest by manoServosToRest() in servosSetup (2531). Lines 1586-1591."
+  },
+  {
+   "name": "MANO_SERVOS / MANO_ELBOW / MANO_WRIST / MANO_D27",
+   "value": "3 / 0 / 2 / 1",
+   "unit": "index",
+   "line": 1592,
+   "meaning": "Lines 1592-1594; MANO_D27 is at 2020."
+  },
+  {
+   "name": "MANO_SWEEP_MS",
+   "value": "25 (uint8)",
+   "unit": "ms per 1 servo deg",
+   "line": 1596,
+   "meaning": "Step period of any mano servo whose target != rest (1611, 1619). Elbow 40->120 = 80 steps, 79*25 = 1975 ms after the first step. Wrist 90->150 = 60 steps, 1475 ms after the first step."
+  },
+  {
+   "name": "MANO_SWEEP_BACK_MS",
+   "value": "60 (uint8)",
+   "unit": "ms per 1 servo deg",
+   "line": 1597,
+   "meaning": "Step period of any mano servo whose target == rest (1612, 1619). This applies to the wrist as well as the elbow: wrist 150->90 = 60 steps (the first is immediate in S_ELBOW_DOWN, the last at +3540 ms); elbow 120->40 = 80 steps (the first 60 ms after the last wrist step, the last at +4800 ms)."
+  },
+  {
+   "name": "manoRampService literals",
+   "value": "progress step 1.0 deg (1696); lag gap 3.0 deg (1697); end window 2*POS_TOLERANCE = 2.0 deg (1703); end timeout rampMs+3000 ms (1703); rampMs = (long)(|dist|/rate*1000) (1702); adv = rate*tick/1000 (1687)",
+   "unit": "deg / ms",
+   "line": 1696,
+   "meaning": "On the right arm, 1.0 deg of progress needs 2 encoder counts (1.358 deg)."
+  },
+  {
+   "name": "WRIST_REST_ANGLE / WRIST_ACTION_ANGLE",
+   "value": "90 / 0",
+   "unit": "servo deg",
+   "line": 1503,
+   "meaning": "Left wrist (D28). Relevant only because svhifive (2320-2321) drives pin 26 (now the right ELBOW) to 0 and then 90, and cancelServoMoves writes D28=90."
+  },
+  {
+   "name": "LINE_TIMEOUT_MS",
+   "value": "100",
+   "unit": "ms",
+   "line": 2556,
+   "meaning": "A serial line without '\\n' is executed 100 ms after its last character (2815)."
+  }
+ ],
+ "control_law": "FILE C:/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico/wro_puertorico.ino (2853 lines; wc -l reports 2852 because the last line has no newline). AVR types: int = int16, long = int32, unsigned long/uint32_t = uint32 (ms), float = double = single. Every (int)x cast truncates toward zero, which is MATLAB fix(). Do all float maths in single() so that exact compares (manoTarget == manoRampTo, aerr <= 1) behave the same.\n\n=== A. PERSISTENT STATE (keep between steps; power-on value in brackets) ===\nPer motor M (struct 139-170). R = rightMotor (534), C = climbMotor (536).\n  current:int16 [0]: the last value passed to outputMotor, BEFORE the invert.\n  target:int16 [0], timed:bool [false], endMs:uint32 [0], posMode [false], posReached [false],\n  posTarget:single [0], posMaxSpeed:int16 [0], posStartErr:single [0], lastCount:int32 [0],\n  lastMoveMs:uint32 [0], atLimit [false], holdI:single [0], maxSinceMs:uint32 [0],\n  moveStartCount:int32 [0], silentSince:uint32 [0; 0 = not armed], moveStartOut:int16 [0],\n  encCount[id]:int32 [0].\nFixed per motor:\n  R: id 1, chFwd 2 (D36), chRev 3 (D37), invert false, encInvert false, countsPerDeg 1.4723647, minDeg -90, maxDeg 150.\n  C: id 2, chFwd 4 (D39), chRev 5 (D40), invert false, encInvert false, countsPerDeg 2.1280736, minDeg -2e5, maxDeg +2e5.\nGlobals:\n  lastRampMs:uint32 [0] (540); climbRunDir:int8 [0] (605); topSamples, bottomSamples:uint8 [0] (606);\n  climbOnBottom [false] (609); cProgCount:int32 [0], cProgMs:uint32 [0] (610-611);\n  armDriversOn: true from armsSetup (1101) on, never cleared again;\n  pwmDuty[6]:uint8 [0], pwmCounter [0] (469-470);\n  topWasHit/bottomWasHit: written, never read.\nInputs: top = (digitalRead(15) == LOW), bottom = (digitalRead(14) == LOW) (614-615). They are read raw, with no debounce except the sample counters below.\n\n=== B. SIGNALS ===\nreadCount(M) = M.encInvert ? -encCount[id] : encCount[id] (542-547).\nmotorAngle(M) = single(readCount(M)) / M.countsPerDeg (549-551). Right: 0.679180 deg/count. Climb: 0.469909 deg/count.\nEncoder ISR (499-513, 20 kHz, polled, not on pin-change): s = 2*A + B; encCount += QUAD_TABLE[4*prev + s]; prev = s.\nSigns: right arm + = up/forward (332). Climb + = DOWN, - = CLIMBING (375).\n\n=== C. SCHEDULING: one loop() pass (2837-2853), in this order, no delays ===\n1. head.run()\n2. now = millis() (one value for the services in this pass)\n3. serialService(now) (2807-2816): commands run here (mano -> startSide, d, estop, climb commands...). Functions called from here stamp their own millis() (>= now), which is why manoRampService and manoClimbService use signed differences.\n4. feetService(now)\n5. updateArmMotors() (880-893):\n     t = millis(); if (uint32)(t - lastRampMs) < 10: return; lastRampMs = t;\n     for M in [leftMotor, rightMotor, climbMotor]:\n        updateTimed(M); updatePosition(M); enforceLimits(M);\n        if M == climb: enforceSwitches(M);\n        rampMotor(M)\n6. armsService(now) (1113-1158)\n7. climbService() (1002-1023)\n8. manoClimbService(now) (1782-1819)\n9. servosService(now) (2540-2549): dance, talk, wrist, explain, servotest, sv, sideService(rightSide, now), sideService(leftSide, now)\n10. headShakeService(now); headService()\n\nRates:\n- The motor law runs on a 10 ms tick in millis units. It re-bases to the pass that fires and never catches up. millis() itself steps 1.024 ms with a +2 jump about every 42 ms, so a tick is occasionally 11 millis units.\n- Steps 6-9 run on EVERY loop pass. The pass length is not in the code: normally well under 1 ms, longer while Serial.print blocks on the full 64-byte TX buffer at 115200 baud.\n- On a tick pass the motor law runs BEFORE sideService. updatePosition therefore uses the posTarget that manoRampService wrote on an earlier pass, and reads rightSide.phase as it was after the previous pass.\n\nTWIN STEP:\n- Use a base step that divides 10, 25 and 60 ms: 1 ms is best, 5 ms is acceptable. Run steps 6-9 every base step and step 5 on every 10 ms boundary, in the order above.\n- A pure 10 ms step is NOT 1:1. manoSweep's (now - manoSweepAt >= 25) would fire every 30 ms: elbow up 2.4 s instead of ~2.0 s, wrist up 1.8 s instead of ~1.5 s. The 60 ms back sweep and every other timer would be exact.\n\n=== D. updateTimed(M) (850-856) ===\nif M.timed && int32(millis() - M.endMs) >= 0: timed = false; target = 0; print '> <name> timed move done'.\nNever active: runMotor is only called by stopMotor, with duration 0 (582), so timed stays false.\n\n=== E. updatePosition(M), every 10 ms tick (773-848) ===\nif ~M.posMode: return                                                          % 774\n(775: left motor only: if leftHoldPaused, target = 0 and return. hifive only.)\ncount = readCount(M); err = single(M.posTarget - single(count)/M.countsPerDeg); aerr = abs(err)   % 777-779\nif ~M.posReached && aerr <= 1.0:                                               % 781-786\n    M.posReached = true; print '> <name> reached <count/cpd, 1 dp> deg (holding)'\n    (No return: the HOLD branch below runs in this same call.)\n\nHOLD BRANCH (788-800):\nif M.posReached:\n    mano = (M is R) && rightSide.phase ~= S_IDLE                               % 789\n    cap = mano ? 35 : 60                                                       % 790\n    out = M.holdI                                                              % 791\n    if aerr > 1.0:                                                             % 792\n        i = min(max(M.holdI + err*0.05, -cap), cap)                            % 793\n        out = i + err*2.0                                                      % 794\n        if ~mano || abs(out) < cap: M.holdI = i                                % 795\n        else: out = M.holdI + err*2.0      % OLD holdI: no learning at the cap   796\n    M.target = min(max(fix(out), -cap), cap); return                           % 798-799\n    No runaway, stall or encoder-silent guard exists in hold mode.\n    If holdI was above 35 in magnitude when a mano began, out = holdI (when aerr <= 1) is clipped to +/-35 by the target clamp; the next learning step clamps holdI into +/-35.\n\nMOVING BRANCH (802-847):\nif aerr > M.posStartErr + 20: abortPosition(M, 'moving the wrong way. Try LENC / RENC / CENC.'); return   % 802-805\nt = millis()                                                                   % 807\nif count ~= M.lastCount: M.lastCount = count; M.lastMoveMs = t                 % 808-811\nstuck = (t - M.lastMoveMs) > 300; slow = stuck                                 % 812-813\nif M is C:                                                                     % 814-819\n    toward = (err < 0) ? (cProgCount - count) : (count - cProgCount)\n    if toward >= 13: cProgCount = count; cProgMs = t\n    slow = (t - cProgMs) > 300; stuck = slow\nif aerr < 15 || slow:                                                          % 821-825\n    e = (M is C) ? min(max(err, -15), 15) : err      % the ARM's err is NOT clamped\n    M.holdI = min(max(M.holdI + e*0.05, -60), 60)\nspd = (int)(aerr*1.0)                                                          % 827\n    Right arm: fix(aerr).\n    Climb runs: aerr ~1e5 overflows int16. Most likely spd = int16-wrap(fix(aerr)) = mod(fix(aerr)+32768, 65536) - 32768; see open question 1.\nspd = min(max(spd, 5), M.posMaxSpeed)                                          % 828 (constrain: low first)\nout = (err > 0 ? spd : -spd) + M.holdI       % err == 0 gives -spd               829\nM.target = min(max(fix(out), -60), 60)                                         % 830\nif abs(M.current) < 60: M.maxSinceMs = t                                       % 832\n    (M.current is the output left by the previous tick's rampMotor, or by a direct outputMotor since.)\nif stuck && (t - M.maxSinceMs) > 1500: abortPosition(M, 'not moving even at full power (blocked, or encoder unplugged).'); return   % 833-836\nif abs(count - M.moveStartCount) <= 1 && M.posStartErr >= 15 && abs(M.current - M.moveStartOut) >= 20:   % 838-839\n    if M.silentSince == 0: M.silentSince = (t ~= 0 ? t : 1)\n    lim = (M is C) ? 1500 : 300\n    if int32(t - M.silentSince) >= lim: abortPosition(M, 'no encoder count at all - encoder cable loose, or the arm cannot move.')\nelse: M.silentSince = 0                                                        % 846\n\n=== F. enforceLimits(M), after updatePosition (860-877) ===\n(limitsOn is always true.)\na = motorAngle(M); margin = M.posMode ? 3.0 : 0\npastMax = a >= M.maxDeg + margin && (M.target > 0 || M.current > 0)\npastMin = a <= M.minDeg - margin && (M.target < 0 || M.current < 0)\nif pastMax || pastMin:\n    M.target = 0; outputMotor(M, 0)      (instant)\n    if ~M.atLimit: print '! <name> at limit (<a,1dp> deg)'\n    M.atLimit = true\n    posMode is NOT cleared, so the next tick re-commands.\nelseif a > M.minDeg && a < M.maxDeg: M.atLimit = false\nRight arm in posMode: cut at a >= 153 or a <= -93. The climb limits are never reached.\n\n=== G. enforceSwitches(C), climb only, after enforceLimits, before rampMotor (656-706) ===\ntop = topHit(); bottom = bottomHit(); here = motorAngle(C)\nrunning   = C.posMode && ~C.posReached\ngoingUp   = C.target < 0 || C.current < 0 || (running && C.posTarget < here - 1.0)\ngoingDown = C.target > 0 || C.current > 0 || (running && C.posTarget > here + 1.0)\n    (target = this tick's updatePosition value; current = the previous tick's output. Both flags can be true at once.)\ntopSamples    = top ? min(topSamples+1, 255) : ((running && goingUp) ? topSamples : 0)   % TOP latch: a release during a run up keeps the count\nbottomSamples = bottom ? min(bottomSamples+1, 255) : 0\nif ~bottom: climbOnBottom = false\nif topSamples == 3:                                         % fires once per press\n    print '! TOP limit switch (D15) - stopped climbing'\n    if goingUp: endMoveHere(C); if C.posMode: C.posTarget += 4.0\nif bottomSamples == 3:\n    print '! BOTTOM limit switch (D14) - stopped going down'\n    climbOnBottom = goingDown || ~C.posMode || abs(here) < 30.0     % here is from BEFORE the zeroing\n    climbZeroHere(C)                                                % always, whatever the direction\n    if goingDown: endMoveHere(C); if C.posMode: C.posTarget -= 4.0  % about -4, since the angle is now about 0\nif top:     if C.target < 0: C.target = 0;  if C.current < 0: outputMotor(C, 0);  if C.holdI < 0 && ~running: C.holdI = 0   % 'running' is from the top of this call\nif bottom:  if C.target > 0: C.target = 0;  if C.current > 0: outputMotor(C, 0);  if C.holdI > 0: C.holdI = 0\ntopWasHit = top; bottomWasHit = bottom\nPower toward a pressed switch is cut from the FIRST raw sample. The move ends on the 3rd.\n\nendMoveHere(M) (648-652): if ~posMode: return; posTarget = motorAngle(M) (fresh read); posReached = true.\nclimbZeroHere(M) (633-645): old = motorAngle(M); encCount = 0; if posMode: posTarget -= old; posStartErr = abs(posTarget); lastCount = 0; moveStartCount = 0. Then cProgCount = 0 always. cProgMs, lastMoveMs and silentSince are unchanged. No print.\n\n=== H. rampMotor(M), last in the tick (590-596) ===\nif M.current == M.target: return\nd = min(max(M.target - M.current, -3), 3); outputMotor(M, M.current + d)\n\n=== I. outputMotor(M, speed) (553-563) and the PWM ===\nM.current = speed; s = M.invert ? -speed : speed\nif s > 0: pwmDuty[chRev] = 0; pwmDuty[chFwd] = s\nelse:     pwmDuty[chFwd] = 0; pwmDuty[chRev] = -s\nThere is no clamp; |speed| <= 100 by construction.\nSoftware PWM (499-506): every 50 us, pin = (pwmCounter < duty); pwmCounter = (pwmCounter + 1) mod 100. So the pin is HIGH for duty*50 us of every 5 ms (200 Hz). The other input stays LOW. EN is HIGH, so the PWM off-time and duty 0 are a low-side brake (slow decay).\nTwin modelling (not in the code): Vmotor ~ sign(s)*|s|/100*Vbatt in drive-brake mode, Vbatt = 12 V (line 30).\nDirect outputMotor calls that bypass the ramp: abortPosition, enforceLimits, enforceSwitches, emergencyStop, cinv/cenc/rinv/renc.\n\n=== J. goToAngle(M, deg, spd) -> bool (710-752) ===\ndeg = min(max(deg, M.minDeg), M.maxDeg)                                       % 711\nif ~armDriversOn: enable (never needed after setup)\nif spd < 0: spd = (deg == 0) ? returnSpeed : defaultSpeed\nhere = motorAngle(M)\nif M is C:\n    if deg < here - 1.0 && topHit() && topSamples >= 3:    print '! TOP limit switch (D15) is pressed - cannot climb further'; return false\n    if deg > here + 1.0 && bottomHit() && bottomSamples >= 3: print '! BOTTOM limit switch (D14) is pressed - cannot go down further'; return false\n    climbRunDir = 0                       % any accepted climb move ends a run\nM.timed = false\nif ~M.posMode: M.holdI = 0                % holdI is KEPT if already in angle mode (734)\nM.posMode = true; M.posReached = false; M.posTarget = deg\nM.posMaxSpeed = max(min(max(spd, 0), 100), 5)\nM.posStartErr = abs(deg - here)\nM.lastCount = readCount(M); M.moveStartCount = M.lastCount; M.moveStartOut = M.current; M.silentSince = 0\nM.lastMoveMs = millis(); M.maxSinceMs = millis()\nif M is C: cProgCount = M.lastCount; cProgMs = M.lastMoveMs\nprint '> <name> -> <deg,1dp> deg at up to <posMaxSpeed>%'; return true\ncurrent, target and atLimit are NOT touched, so the output continues from the present ramp value.\n\n=== K. Stop functions ===\nabortPosition(M, why) (754-760): posMode = false; target = 0; outputMotor(M, 0) (instant); print '! <name> angle move stopped: <why>'. holdI is NOT cleared, but the next goToAngle clears it because posMode is then false.\nrunMotor(M, speed, dur) (573-579): enable if needed; posMode = false; target = clamp(speed, -100, 100); timed = dur > 0; endMs = millis() + dur.\nstopMotor(M) = runMotor(M, 0, 0) (581-583): leaves angle mode, and the output RAMPS to 0 at 3 %/tick. holdI is untouched.\nrestAtStart(M) (1036-1038): stopMotor(M) if armStartDeg(M) == 0, which is always true for the right arm.\nsetInitialAngle(M) (906-922): old = motorAngle; encCount = 0; if posMode: posTarget -= old; posStartErr = abs(posTarget); lastCount = 0; if climb, cProgCount = 0. moveStartCount is NOT reset. Prints '> <name> was at <old> deg, now set as 0 deg (initial angle)'.\nemergencyStop() (925-935): for L, R, C: posMode = false; timed = false; target = 0; outputMotor(0). Drivers enabled (= braked). Prints '!!! EMERGENCY STOP ...'.\narmDone(M) = ~posMode || posReached; armFailed(M) = ~posMode (937-938).\n\n=== L. EFFECTIVE RIGHT-ARM LAW DURING A MANO ===\nmanoRampStart forces posReached = true, so during the up ramp, the wrist wait, S_TOP_PAUSE, S_ELBOW_DOWN and the down ramp only the HOLD branch runs, with cap 35:\n  per tick: err = posTarget - angle; target% = clamp(fix(holdI + err*0.05 + 2*err), -35, 35), with no learning at the cap; then the 3 %/tick slew; duty = |current|.\nposTarget is slid by manoRampService every loop pass.\nThe MOVING branch (POS_KP, posMaxSpeed, runaway/stall/silent guards, +/-60 clamp, unclamped arm integrator) runs for the right arm only after sideFailed (goToAngle(0, returnSpeed)), d/x/stop/home (bothToStart) or rs.",
+ "mano_state_machine": "RIGHT-SIDE MANO: sideService(rightSide, now), called every loop pass (2547), after the motor tick of that pass.\n\n=== STATE (persists) ===\n- rightSide.phase. SidePhase enum (118): S_IDLE=0, S_ELBOW_UP=1, S_ARM_UP=2, S_TOP_PAUSE=3, S_ELBOW_DOWN=4, S_ARM_SETTLE=5, S_SERVO_UP=6, S_WRIST_TURN=7, S_WRIST_BACK=8, S_SERVO_BACK=9, S_ARM_DOWN=10, S_CLIMB_WAIT=11.\n- rightSide.mark: uint32.\n- manoServos[k].pos / .target: int. Set to rest at setup (2531).\n- manoSweepAt, manoBackAt: uint32 [0] (1598-1599).\n- Ramp globals (1641-1644): manoRampFrom, manoRampTo, manoRampRate, manoLastAngle, manoTarget (single, 0); manoRampAt, manoLastMoveMs, manoTickAt (uint32, 0); manoRamping [false].\n- The physical servos receive the last write().\n\nrightSide (1711): servo = &rightServo (D26), arm = &rightMotor, upDeg = 120, rest = 40, action = 10 (unused), isRight = true, wrist = nullptr (unused).\nmanoServos (1586-1591):\n  [0] ELBOW rightServo D26, rest 40, up 120\n  [1] rightElbowServo D27 'below the shoulder', rest 90, up 90: never moves\n  [2] WRIST rightWristServo D8, rest 90, up 150\nPhases used by the right side: S_IDLE, S_ARM_UP, S_TOP_PAUSE, S_ELBOW_DOWN, S_ARM_DOWN, S_CLIMB_WAIT. S_ELBOW_UP (1876-1881) is never assigned (dead). S_ARM_SETTLE..S_SERVO_BACK are hifive only.\nServo write: 544 + floor(a*1856/180) us (40 -> 956, 90 -> 1472, 120 -> 1781, 150 -> 2090). The physical servo motion is not in the code.\n\n=== manoServosToRest() (1601-1607) ===\nFor k = 0..2: pos = target = rest; write(rest). An instant command; no sweep.\n\n=== manoSweep(now) -> bool (1609-1625); uint32 maths ===\narrived = true\ntickUp   = (now - manoSweepAt) >= 25; tickBack = (now - manoBackAt) >= 60\nif tickUp: manoSweepAt = now;  if tickBack: manoBackAt = now       % stamps re-arm even when nothing moves\nfor k = 0..2:\n    if pos == target: continue\n    arrived = false\n    if (target == rest ? tickBack : tickUp): pos += sign(target - pos); write(pos)   % 1 deg per step\nreturn arrived\nNotes:\n- arrived is decided BEFORE the steps: the call that makes the last step returns false; the NEXT call returns true.\n- All moving servos step on the same tick.\n- It is called once per pass in S_ARM_UP (1894), S_ELBOW_DOWN (1925) and S_ARM_DOWN (1991), and never in S_TOP_PAUSE or S_CLIMB_WAIT. The stamps are therefore stale after the pause, and the first wrist-back step is immediate.\nmanoFollowArm (1630-1637) is never called (dead).\n\n=== manoRampStart(s, to, rate) (1646-1659) ===\ngoToAngle(R, motorAngle(R), 8)\n    Prints '> Right -> <here> deg at up to 8%'. holdI = 0 only if posMode was false.\n    posTarget = here, posStartErr = 0, moveStartCount = count, moveStartOut = current, silentSince = 0.\nR.posReached = true                  % hold law only; no 'reached' print\nmanoRampFrom = motorAngle(R); manoRampTo = to; manoRampRate = rate; manoRampAt = millis()\nmanoLastAngle = manoRampFrom; manoLastMoveMs = manoRampAt; manoTarget = manoRampFrom; manoTickAt = manoRampAt; manoRamping = true\n\n=== manoRampService(s, now) -> bool (1664-1709) ===\nif ~manoRamping: return true\ndt = int32(now - manoRampAt); if dt < 0: dt = 0\ntick = int32(now - manoTickAt); if tick > 0: manoTickAt = now; else tick = 0\n% encoder-silent guard (1675-1684)\nif abs(readCount(R) - R.moveStartCount) <= 1 && abs(R.current - R.moveStartOut) >= 20:\n    if R.silentSince == 0: R.silentSince = (now ~= 0 ? now : 1)\n    elseif int32(now - R.silentSince) >= 300: manoRamping = false; abortPosition(R, 'mano: no encoder count - encoder cable loose?'); return false\nelse: R.silentSince = 0\nhere = motorAngle(R); dist = manoRampTo - manoRampFrom; adv = manoRampRate*single(tick)/1000\nif dist > 0: manoTarget = min(min(manoTarget + adv, manoRampTo), here + 8)    % can move BACK if the arm lags\nelse:        manoTarget = max(max(manoTarget - adv, manoRampTo), here - 8)\ntarget = manoTarget; end = (manoTarget == manoRampTo)    % exact single compare, recomputed every pass\nR.posTarget = target\nif abs(here - manoLastAngle) >= 1.0: manoLastAngle = here; manoLastMoveMs = now\nif abs(target - here) > 3.0 && int32(now - manoLastMoveMs) > 1500: manoRamping = false; abortPosition(R, 'mano: the arm is not moving (blocked, or encoder loose).'); return false\nrampMs = int32(fix(abs(dist)/manoRampRate*1000))\nif end && (abs(manoRampTo - here) <= 2.0 || dt > rampMs + 3000): R.posTarget = manoRampTo; manoRamping = false; return true\nreturn false\nConsequences:\n- Time lost while the arm is held back is not caught up.\n- The timeout can end the ramp only while end is true, i.e. here >= 112 going up, or here <= 8 going down from above.\n- An abort returns false; the caller breaks, and armFailed fires on the NEXT pass.\n\n=== startSide(rightSide), from runLine 'mano' (2785) inside serialService (1821-1843) ===\ncancelExplain(); cancelServoTest()      % always, even if refused. May run svAllToRest -> manoServosToRest.\nRefusals, in this order:\n  dancePhase ~= D_IDLE || talkPhase ~= T_IDLE || wristPhase ~= WR_IDLE || u-gesture phase ~= A_IDLE  -> 'Busy - send d to stop first'\n  rightSide.phase ~= S_IDLE  -> 'Already doing that'\n  rightSide or leftSide phase ~= S_IDLE  -> 'Busy - send d to stop first'\n  climbRunDir ~= 0  -> 'Busy - the climb is moving, send cstop first'\nprint 'MANO: arm up with the elbow - and the climb up to the TOP switch'\nmanoRampStart(s, 120, 30); s.phase = S_ARM_UP; manoClimbStart()\nThe servos are NOT re-homed here, and the climb position is not checked. s.mark is not set.\nThe first S_ARM_UP pass runs later in the SAME loop pass (servosService comes after serialService). There dt and tick are <= 0 and are treated as 0.\n\n=== S_ARM_UP, every pass (1883-1913) ===\nif ~R.posMode: sideFailed(s); break\nif motorAngle(R) - 0 >= 40: manoServos[0].target = 120     % latched; nothing resets it in this phase\nswept = manoSweep(now)                                     % evaluated BEFORE the target changes below\nif ~manoRampService(s, now): break                         % still rising, or aborted this pass\nif manoServos[0].target ~= 120: manoServos[0].target = 120; break    % ramp over, shoulder never passed 40\nif ~swept: break                                           % some mano servo still moving\nif manoServos[2].target ~= 150: manoServos[2].target = 150; break    % the wrist starts only now\ns.mark = now; s.phase = S_TOP_PAUSE                        % no print for the right side\n- Elbow: steps +1 on each tickUp (every 25 ms) once the shoulder count is >= 59.\n- Wrist: starts only after the ramp has ended AND all servos have arrived; 90 -> 150 at 25 ms/deg.\n- After the ramp the arm holds posTarget = 120 (hold law, cap 35, no guards).\n\n=== S_TOP_PAUSE (1915-1921) ===\nNo armFailed check, no manoSweep, no ramp. The arm holds at 120.\nif (uint32)(now - s.mark) >= 3000: manoServos[2].target = 90; s.phase = S_ELBOW_DOWN; print 'MANO: wrist back, then the arm down with the elbow'\n\n=== S_ELBOW_DOWN (1923-1933) ===\nif ~R.posMode: sideFailed(s); break\nif ~manoSweep(now): break        % wrist 150 -> 90 at 60 ms/deg (target == rest); first step immediate (stale stamp), last at +3540 ms; the elbow is still at 120\nmanoServos[0].target = 40\nmanoRampStart(s, 0, 6)           % posMode is already true, so holdI is KEPT; posTarget jumps from 120 to the measured angle; prints '> Right -> <here> deg at up to 8%'\ns.phase = S_ARM_DOWN\n\n=== S_ARM_DOWN, right side (1986-2005) ===\nif ~R.posMode: sideFailed(s); break\nmanoServos[0].target = 40; manoServos[2].target = 90      % every pass\nmanoSweep(now)                                            % result ignored. Elbow 120 -> 40 at 60 ms/deg: first step 60 ms after the last wrist step, done in ~4.8 s while the ramp takes ~20 s.\nif manoRamping: if ~manoRampService(s, now): break\nelse: if ~R.posReached: break        % path after sideFailed: plain goToAngle(0, returnSpeed)\nrestAtStart(R) (= stopMotor: posMode off, output ramps to 0 at 3 %/tick, the arm then hangs braked)\nmanoServosToRest()                   % snaps any servo that has not arrived\nprint 'Right arm back at the start'\nif manoClimb ~= MC_IDLE: s.phase = S_CLIMB_WAIT; print 'MANO: arm done - waiting for the climb'\nelse: s.phase = S_IDLE               % no 'MANO DONE' print on this path\n\n=== S_CLIMB_WAIT (2007-2011) ===\nThe arm is off. The mano is still Busy (servoBusy/sidesBusy).\nif manoClimb ~= MC_IDLE: break; s.phase = S_IDLE; print 'MANO DONE - arm and climb back'\n\n=== sideFailed(rightSide) (1845-1869) ===\nCalled from S_ARM_UP, S_ELBOW_DOWN or S_ARM_DOWN when posMode is false.\nleftHoldPaused = false; manoRamping = false        % the climb is NOT touched; it carries on\nif s.phase ~= S_ARM_DOWN && motorAngle(R) - 0 > 1.0:\n    goToAngle(R, 0, returnSpeed)\n        Prints '> Right -> 0.0 deg at up to 5%'. Moving branch, posMaxSpeed max(returnSpeed,5).\n        holdI = 0 because posMode was false after the abort.\n        All moving guards are active. The encoder-silent guard needs posStartErr >= 15.\n    s.phase = S_ARM_DOWN; print 'Right arm move stopped - going back to the start'; return\n    The servos are not reset here. S_ARM_DOWN sweeps the elbow and wrist back at 60 ms/deg and waits for posReached (aerr <= 1 at 0 deg). On that tick the hold branch runs once with cap 35, then the same pass does stopMotor.\nmanoServosToRest(); stopMotor(R)\ns.phase = (manoClimb ~= MC_IDLE) ? S_CLIMB_WAIT : S_IDLE\nprint 'Right arm move stopped - send STATUS, check the motor / encoder'\nA failure in S_ARM_DOWN (the down-ramp lag/silent guard, or the return move's runaway/stall/silent abort) takes this second branch: the arm is left unpowered (braked) wherever it is, and the servos snap to rest. The same happens in S_ARM_UP if the angle is <= 1 deg.\n\n=== HOLD CAP ===\nWhile rightSide.phase ~= S_IDLE (any phase, including S_ARM_DOWN after sideFailed), updatePosition caps the right-arm HOLD at +/-35 and freezes holdI learning at the cap (789-796). The moving branch stays clamped at +/-60 (830).\n\n=== GUARDS DURING A MANO ===\n- During the ramps: only manoRampService's encoder-silent guard (300 ms, referenced to the ramp-start count; it disarms for good once the count has moved > 1) and its lag guard (1500 ms).\n- While waiting for the wrist, in S_TOP_PAUSE and in S_ELBOW_DOWN: NO guard. Hold mode never aborts.\n- enforceLimits only zeroes the output (>= 153 deg with + drive).\n\n=== NOMINAL TIMELINE (arm starting at 0, climb in parallel) ===\n- t = 0: up ramp, target 30 deg/s, lead <= 8 deg. The ramp target hits 40 at 1.33 s; the elbow starts when the measured count is >= 59 and takes 1.975 s after its first step.\n- Ramp end: when the target is 120 and the arm is >= 118 deg (about 4 s plus settling; timeout at 7 s if the arm is >= 112).\n- Wrist up: 60 steps at 25 ms, about 1.5 s, after the ramp end and once all servos have arrived.\n- S_TOP_PAUSE: 3 s.\n- Wrist back: about 3.54 s.\n- Down ramp: about 20 s at 6 deg/s. It ends when the arm is <= 2 deg, or at 23 s if the arm is <= 8 deg. The elbow straightens in its first ~4.8 s.\n- Then stopMotor, servos to rest, and S_CLIMB_WAIT until manoClimb == MC_IDLE.\n- Total for the arm: about 32 s plus settling.",
+ "climb_state_machine": "=== STATE (persists) ===\n- climbRunDir: int8 (605). -1 = run UP to TOP, +1 = run DOWN to BOTTOM, 0 = none.\n- topSamples, bottomSamples (606); climbOnBottom (609); cProgCount, cProgMs (610-611).\n- manoClimb: uint8 [MC_IDLE] (1565); manoClimbAt: uint32 [0] (1566).\n- The climbMotor struct (control_law A).\n\nPower-on (57-58): the climb is assumed at its start, on BOTTOM. On the 3rd tick bottomSamples == 3 prints '! BOTTOM limit switch (D14) - stopped going down', sets climbOnBottom = true (because posMode is false) and zeroes the count.\n\n=== HELPERS ===\nclimbStartUp() (981-986):\n    if ~goToAngle(C, motorAngle(C) - 100000, climbSpeed): return false\n    climbRunDir = -1; return true\n    It is refused only when deg < here-1 && topHit() && topSamples >= 3. Prints '> Climb -> <deg> deg at up to 35%'.\nclimbStartDown() (987-992):\n    if ~goToAngle(C, motorAngle(C) + 100000, climbReturnSpeed): return false\n    climbRunDir = +1; return true\n    It is refused only when BOTTOM is pressed now AND bottomSamples >= 3.\nclimbHoldHere() (971-976):\n    if ~C.posMode && C.current == 0 && C.target == 0: return    % silent: the motor stays OFF, no hold\n    goToAngle(C, motorAngle(C), climbSpeed)     % sets climbRunDir = 0; keeps holdI if it was in posMode; posStartErr = 0\n    print 'CLIMB: holding where it is'\n    On the next tick it is 'reached' if |err| <= 1, and the hold law then runs with cap 60 (the mano cap applies to the right arm only). Otherwise it is a moving-branch move with posStartErr 0, so the runaway guard is at 20 deg.\nclimbRestsOnBottom() (995-997) = climbOnBottom && bottomSamples >= 3 && abs(motorAngle(C)) < 30.\n\n=== climbService(), every loop pass after armsService (1002-1023) ===\nif climbRunDir == 0: return\nif ~C.posMode: climbRunDir = 0; return          % abort, E-STOP or stopMotor ended the run\nif ~C.posReached: return                         % still running. posReached comes only from enforceSwitches' endMoveHere (aerr <= 1 is unreachable at 1e5 deg).\ndown = climbRunDir > 0; sure = (down ? bottomSamples : topSamples) >= 3; climbRunDir = 0\nif sure && down:\n    stopMotor(C); setInitialAngle(C)   (prints '> Climb was at ~0.0 deg, now set as 0 deg (initial angle)')\n    print 'CLIMB DONE - at the BOTTOM switch (D14), motor off'\n    This overrides the -4 deg back-off set by enforceSwitches in the same pass; the motor rests on D14.\nelseif sure:\n    print 'CLIMB DONE - at the TOP switch (D15) at <deg,1dp> deg, holding just below it'\n    It keeps holding posTarget = (angle at the event) + 4, with the hold law at cap 60.\nelseif down: print '! CLIMB: no BOTTOM switch (D14) after the full distance - holding here'\nelse:        print '! CLIMB: no TOP switch (D15) after the full distance - holding here'\n\n=== manoClimbStart() (1771-1779) ===\nCalled by startSide after manoRampStart and s.phase = S_ARM_UP.\nmanoClimbAt = millis()\nif climbStartUp(): manoClimb = MC_UP\nelse: manoClimb = MC_TOP_WAIT; print 'MANO: climb at the TOP switch already - down in 3 s'\n    goToAngle has already printed the TOP refusal. The climb is not commanded; it keeps whatever it was doing (hold or off).\n\n=== manoClimbService(now), every pass after climbService (1782-1819); t = int32(now - manoClimbAt) ===\nif manoClimb == MC_IDLE: return\nif rightSide.phase == S_IDLE:                % the mano was cancelled (d/x/stop/home/estop/ls/rs)\n    if climbRunDir < 0: climbHoldHere()      % a run UP still going is held\n    manoClimb = MC_IDLE; return              % a run DOWN still going is left to run (ls/rs only; d has already held it)\nswitch manoClimb:\n MC_UP:\n    if climbRunDir < 0:                      % still going up\n        if t < 35000: return\n        climbHoldHere(); print '! MANO: no TOP switch (D15) in 35 s - going down in 3 s'\n    elseif topSamples >= 3 || topHit(): print 'MANO: climb at the TOP switch - down in 3 s'\n    else: print '! MANO: the climb stopped before the TOP switch - down in 3 s'\n        (After an abort the motor is OFF for the whole wait.)\n    manoClimb = MC_TOP_WAIT; manoClimbAt = now; return\n MC_TOP_WAIT:\n    if t < 3000: return; manoClimbDown(now); return\n MC_DOWN:\n    if climbRunDir > 0:                      % still going down\n        if t < 20000: return\n        climbHoldHere(); print '! MANO: no BOTTOM switch (D14) in 20 s - the climb holds there'\n    manoClimb = MC_IDLE; return\n    (climbRunDir == 0 means the run has ended: at BOTTOM with the motor off and zeroed, or by an abort with the motor OFF and not held.)\n\n=== manoClimbDown(now) (1755-1769) ===\nmanoClimbAt = now\nif climbStartDown(): manoClimb = MC_DOWN; print 'MANO: climb going down to the BOTTOM switch (D14)'; return\nif climbRestsOnBottom(): stopMotor(C)\nelse: climbHoldHere(); print '! MANO: the climb could not go down (BOTTOM switch D14?) - it holds there'\nmanoClimb = MC_IDLE\n\n=== CLIMB CONTROL DURING A RUN (moving branch, control_law E) ===\n- err = about -1e5 (up) or +1e5 (down).\n- spd = clamp(int16(fix(aerr)), 5, 35). This is probably 5 while aerr >= 98304, i.e. for the first 1696 deg of travel; see open question 1.\n- out = -/+spd + holdI; target clamped to +/-60; then enforceSwitches; then the 3 %/tick ramp.\n- holdI changes only while 'slow' (fewer than 13 counts = 6.11 deg toward the target in the last 300 ms, i.e. slower than about 20.4 deg/s of climb output): by -/+0.75 %/tick (e clamped to 15), capped at +/-60. It never shrinks during the run. In effect the push grows until the climb exceeds about 20 deg/s.\n- holdI starts at 0 if the climb was off, or is KEPT if it was holding. The down run after the top hold starts with the top-hold holdI.\n- Stall abort: slow and |current| >= 60 for > 1500 ms.\n- Encoder-silent abort: <= 1 count from moveStartCount, |current - moveStartOut| >= 20, for 1500 ms.\n- Runaway abort: aerr > posStartErr + 20, i.e. 20 deg the wrong way.\n\n=== WHAT ENDS EACH RUN ===\nRUN UP:\n- TOP event: topSamples reaches exactly 3, latched during the run so presses need not be consecutive, with goingUp. endMoveHere + posTarget += 4, posReached. In the same pass climbService prints 'CLIMB DONE ... TOP ...' and manoClimbService goes to MC_TOP_WAIT, holding 4 deg below the switch. While the switch stays pressed after the run, target < 0 is cut and holdI < 0 is zeroed every tick.\n- The 35 s mano timeout: hold, then MC_TOP_WAIT.\n- An abort (stall/runaway/silent): motor OFF, then MC_TOP_WAIT with the motor off.\n- A BOTTOM event while goingDown is also true (only if holdI > spd made target > 0): 'no TOP switch after the full distance', then MC_TOP_WAIT.\n- Any accepted climb goToAngle or climb command; d/x/stop/home (held); E-STOP (off); ls/rs (held via manoClimbService).\n- A BOTTOM event while going up (bounce leaving the switch) zeroes the encoder and shifts posTarget, but does not end the run.\nRUN DOWN:\n- BOTTOM event: bottomSamples == 3, no latch, with goingDown. climbZeroHere + endMoveHere + posTarget -= 4. In the same pass climbService does stopMotor + setInitialAngle (off, 0 deg); manoClimbService goes to MC_IDLE; and sideService, if in S_CLIMB_WAIT, goes to S_IDLE with 'MANO DONE - arm and climb back'.\n- The 20 s timeout: hold, then MC_IDLE.\n- An abort: motor off, MC_IDLE.\n- A TOP event while goingUp (possible if the kept holdI makes the start of the down run push up): 'no BOTTOM switch after the full distance', holding near the top, then MC_IDLE.\n- d/x/stop/home: held mid-way.\n- E-STOP: off.\n- ls/rs: the run continues to BOTTOM with no mano timeout.\n- Climb commands: held.\n\n=== CANCEL PATHS ===\n- rightSide.phase -> S_IDLE (cancelServoMoves from d/x/stop/home/estop/ls/rs): manoClimbService holds a run UP if one is still going, then MC_IDLE.\n- 'd' had already called climbHoldHere unconditionally (1086), so any run, up or down, is stopped and held.\n- E-STOP turns posMode off. climbService clears climbRunDir; then MC_IDLE with the climb OFF (no hold).\n- Climb commands climb/ca/ch/cs/cstop/c+/c-/cset/cinv/cenc (2702-2708): if manoClimb ~= MC_IDLE, manoClimb = MC_IDLE and climbHoldHere() runs, then the command itself. The arm part continues, and S_CLIMB_WAIT then ends with 'MANO DONE' although the climb is not back. cspeed, crspeed and cstatus do not end the mano climb.\n- sideFailed does NOT stop the climb; the side waits in S_CLIMB_WAIT.",
+ "other_interactions": "cancelServoMoves() (2502-2515):\n- leftHoldPaused = false; cancelServoTest; cancelExplain; cancelDance; cancelTalk; cancelWrist; cancelHeadShake.\n- rightSide.phase = leftSide.phase = S_IDLE.\n- servoPose(90, 40): D16 = 90 and D26 = 40, instant. wristServo D28 = 90. manoServosToRest(): D26 = 40, D27 = 90, D8 = 90, instant.\n- It does NOT touch the motors, does NOT clear manoRamping (stale but harmless: manoRampStart re-initialises it and sideFailed clears it), and does NOT clear manoClimb (manoClimbService idles it later in the same loop pass).\n\nd / x / stop / home:\n- Paths: handleKey 'd' (2597-2599), 'x' (2607), armLine 'stop'/'home' (2682) -> armsCommand('d') (1083-1089).\n- Sequence: cancelServoMoves(); bothToStart() (goToAngle(left, 0, returnSpeed) and goToAngle(right, 0, returnSpeed)); climbHoldHere(); phase = A_RETURNING; print 'STOP - arms going back to the start'.\n- The right arm uses the moving branch, with holdI KEPT because it was in posMode. With the cap off (phase idle), out = -5 + holdI can at first stay above zero.\n- Later, armsService A_RETURNING (1149-1156): when both arms are armDone, restAtStart (stopMotor) both; phase = A_IDLE; print 'DONE - arms at the start'.\n- A new 'mano' is refused while A_RETURNING ('Busy').\n- runLine (2802-2804) runs any unrecognised line character by character, so a stray 'd' or 'x' inside a line also stops the mano. A line like 'hello' would also spin the feet ('l').\n\nestop (2683): cancelServoMoves(); phase = A_IDLE; emergencyStop(). All 3 REV motors: posMode off, output 0 instantly, drivers enabled (braked).\n\nls / rs (armWordCommand 's', 2629-2635; no busy check):\n- cancelServoMoves(); phase = A_IDLE; print '> <name> stop, returning to initial angle'; goToAngle(that motor, 0, returnSpeed).\n- Nothing calls restAtStart afterwards, so that arm keeps holding at 0 in posMode.\n- 'ls' during a mano leaves the RIGHT arm in posMode, holding the last ramp posTarget indefinitely with cap 60.\n- The climb: a run UP is held by manoClimbService; a run DOWN continues to BOTTOM; a TOP_WAIT hold stays holding.\n\nBUSY CHECKS while rightSide.phase ~= S_IDLE (including S_CLIMB_WAIT):\n- Refused by servoBusy()/sidesBusy() (2493-2500), or by the u-phase/servoBusy checks, with 'Busy - send d to stop first' or similar:\n  u, p, set, w, the nudges a/z/k/m/e, la/ra/lh/rh/lz/rz/lset/rset/l+/l-/r+/r-/linv/rinv/lenc/renc, dance, talk, wrist, explain, servotest, sv moves/svrest/svmano/svhifive, hifive.\n- 'mano' again -> 'Already doing that'.\n- Accepted during a mano:\n  - speed and rspeed (rspeed changes returnSpeed, which sideFailed and d use);\n  - cspeed and crspeed (they apply to the next climb goToAngle);\n  - status, cstatus;\n  - head (blocked only by dance or a running head shake), i, o, v, headc (headc calls cancelExplain only);\n  - the feet f/b/s/l/r/+/-/'1 n'/'2 n';\n  - the climb commands (they end the mano climb; see climb_state_machine).\n- Nothing else writes rightMotor, climbMotor, manoServos or the right-side phase (grep of all writers: 587 stopArms is never called; 1042/1046 is the u gesture, refused during a mano).\n\nSERVO-STATE CARRY-OVER INTO THE NEXT MANO (startSide never re-homes the servos):\n- svmano (SV_MANO 2314-2317) still uses the pre-24-Nov map. Pin 8 is now the right WRIST (svServoFor 2345). It goes to 120, waits 3 s, then goes to 40; svSyncMano then sets wrist pos = target = 40. svMoved = false, so cancelServoTest at the mano start does not reset it. The next mano sweeps the wrist 40 -> 150 (2.75 s), then back to 90.\n- svhifive (2318-2323) drives pin 26 (now the right ELBOW) to WRIST_ACTION_ANGLE 0 (544 us) and then to WRIST_REST_ANGLE 90, so elbow pos = target = 90. The next mano holds the elbow at 90 until the shoulder reaches 40, then sweeps 90 -> 120.\n- 'sv <pin> <angle>' sets svMoved = true, so startSide's cancelServoTest -> svAllToRest re-homes all servos (instant).\n- explain (moves D16, D26, D27; explainServo 2044-2046), servotest and sv keep manoServos pos/target in sync: explainSyncRest 2094-2097, servoTestSyncMano 2227-2231, svSyncMano 2358-2362, svAllToRest 2364-2371.\n- talk and dance write rightServo (D26) directly and end at 40; they do not update manoServos.\n\nSETUP (2823-2835):\n- armsSetup: EN low, switches, encoders (all counts 0, so the power-on pose = 0 deg), Timer2 soft PWM, EN high.\n- servosSetup: D16 attach + 90; D26 attach(26,544,2400) + 40; D27 attach; D8 attach; manoServosToRest; D28 attach + 90.\n- The left motor shares updateArmMotors and is processed first in each tick. leftHoldPaused affects only the left motor (hifive); sideFailed and cancelServoMoves clear it.",
+ "open_questions": [
+  "1. LIKELY BUG, the biggest twin risk (line 827): `int spd = (int)(aerr * POS_KP);` with aerr ~1e5 in every climb run (CLIMB_RUN_DEG 390). On AVR, int is 16 bits and the out-of-range float->int conversion is undefined behaviour in C++. avr-gcc most likely converts through the 32-bit __fixsfsi and keeps the low 16 bits: (int)100000.0 = -31072, and constrain(...,5,35) (828) = 5. The climb push would then be -/+5 + holdI for the first ~1696 deg of travel (98304 <= aerr < 131072), jumping to 35 only for 65536 <= aerr < 98304. Not verified; check with a compiled listing, or log cstatus during a run. The twin should offer 'int16 wrap' and 'saturate' modes. No effect on the right arm (aerr << 32768). Both readers agree.",
+  "2. MANO_ARM_SPEED (341) has no effect on motion. manoRampStart forces posReached = true (1649), so only the hold law runs (cap 35), and posMaxSpeed is never read. It appears only in the print. Both readers agree.",
+  "3. Hold mode has no runaway, stall or encoder-silent guard (788-800). After the up ramp ends (the wrist wait, all of S_TOP_PAUSE (which has no armFailed check, 1915-1921) and the wrist-back part of S_ELBOW_DOWN, about 8 s), a blocked arm or lost encoder goes undetected; the arm just pushes at up to +/-35 %.",
+  "4. The two encoder-silent guards differ. manoRampService (1675-1684) has no posStartErr >= 15 condition and is referenced to moveStartCount/moveStartOut from manoRampStart. Once the count has moved > 1 it never re-arms, so a later encoder loss is caught only by the 1.5 s lag guard (1697). For the down ramp, moveStartOut is the top-hold output, so the guard means |current - topHoldOut| >= 20. Reader A said it 'only stamps silentSince on its first detection pass'; that is behaviourally the same as updatePosition (0 >= 300 is false either way).",
+  "5. The lag guard's '1 deg of progress' (1696) needs 2 encoder counts (1.358 deg) on the right arm (0.679 deg/count). The twin must quantise the angle to whole counts.",
+  "6. The ramp ends on an exact single-precision equality, manoTarget == manoRampTo (1693). It works because the Arduino min/max macros return manoRampTo itself. The twin must keep the same clamp order, min(min(t+adv,to),here+8) and max(max(t-adv,to),here-8), in single.",
+  "7. The ramp timeout (dt > rampMs + 3000, 1703) applies only while end is true. Going up that needs here >= 112, so the up ramp can end, and the wrist can turn, with the arm up to 8 deg short. Reader A said 2-3 deg short; the code allows up to 8. The lead clamp can pull the target back and flip end to false again (1690-1693).",
+  "8. sideFailed (1859-1867): a failure while already in S_ARM_DOWN (the down-ramp lag guard, e.g. a visitor holding the hand for 1.5 s, or the return move aborting) does not retry. The servos snap to rest, and stopMotor leaves the arm unpowered (braked) at whatever height it is. The same happens in S_ARM_UP if the angle is <= 1 deg.",
+  "9. 'd'/'x'/'stop'/'home' call climbHoldHere() unconditionally (1086), so a mano climb run DOWN is held mid-way, not finished. The comments at 1561-1564 and 1786 ('a run down finishes at the BOTTOM') hold only for ls/rs. Both readers agree.",
+  "10. There is no back-off at BOTTOM for runs. climbService (1010-1013) calls stopMotor + setInitialAngle in the same loop pass in which enforceSwitches set posTarget -= 4 (686-689), so the motor goes off resting on D14. At TOP, the +4 deg back-off hold does happen (cap 60).",
+  "11. TOP latch (671-672): during a run up, a release does not reset topSamples, so 3 non-consecutive pressed samples (noise) end the run. The comment at 398-399 says '3 samples in a row'. BOTTOM has no latch. The event uses == 3 (675, 682), so it fires once per press.",
+  "12. A BOTTOM event (685) zeroes the climb encoder on every fresh press, in any state, even far from the bottom (a spurious D14 while holding up high). Only climbOnBottom is guarded by the 30 deg window, and it is computed before the zeroing.",
+  "13. climbHoldHere (973) returns silently when the climb is already off. manoClimbDown's refusal branch (1765-1766) then prints '... it holds there' while the motor is off. After an abort in MC_UP, the climb is unpowered for the whole 3 s MC_TOP_WAIT and then starts down with holdI = 0, contrary to the comment 'never let a hanging climb go' (1765).",
+  "14. Reader B's scenario, confirmed possible from the code: climbStartDown keeps the top-hold holdI (734). If holdI < -spd (e.g. -30 with spd 5), the start of the down run commands out < 0, i.e. pushes UP; goingUp is true (663) and the TOP latch is active. A TOP press then ends the DOWN run via endMoveHere (677-679): climbService prints 'no BOTTOM switch after the full distance - holding here' (1018-1019), and MC_DOWN goes to MC_IDLE with the climb near the top. Whether it happens depends on the dynamics (holdI recovers at 0.75 %/tick once 'slow'). The mirror case at the start of a run up from the bottom is rarer: holdI > 0 is zeroed while bottom is pressed (701).",
+  "15. In the moving branch the arm's error is NOT clamped before integration (823-824). When stuck/slow with err ~ -100 deg, holdI changes by 5 %/tick and saturates at +/-60 in ~0.12 s. This matters for the sideFailed return, d and rs. d/rs/bothToStart keep the learned holdI (734), so out = -returnSpeed + holdI starts near the gravity-balance value.",
+  "16. Timing is not fully defined by the code. updateArmMotors re-bases on each firing (882-883) with no catch-up; millis() has 1.024 ms granularity with +2 jumps; Serial prints can stretch a loop pass. HOLD_KI is per call, not per second. The twin needs a base step dividing 10/25/60 ms (1 or 5 ms). A 10 ms step makes the 25 ms sweep run every 30 ms.",
+  "17. The integer casts truncate toward zero: (int)out at 798/830 and spd at 827. Use fix(), not round(). current/target are int16; posTarget/holdI are single.",
+  "18. C_MOTOR_INVERT/C_ENCODER_INVERT (404-406): the comments describe flips on 24/25 Nov, but both values are false. Take false/false as live. The physical direction of + output (D39 high = climb goes down?) and the gravity direction on the climb cannot be confirmed from the code.",
+  "19. Stale comments and prints: header 47-50 (old servo pins); 1317-1320 (says the left elbow/wrist are not attached, but D16 and D28 are attached at 2518/2534); 2532 prints 'right wrist (D28)' but it is D8; 344 '~4 s for 115 deg' (now 120); the help at 2579-2580 says explain/headc use D8, but explainServo (2044-2046) uses D26 (the right elbow); 1596-1597 'elbow back slower', but the back rate also applies to the wrist; 1926-1929 'the rise in reverse', but the elbow straightens in 4.8 s of a 20 s descent, where it bent over ~2 s of a 4 s rise. Naming trap: rightElbowServo is the D27 servo below the shoulder; the elbow is rightServo on D26.",
+  "20. Elbow direction: comment 1332 says 'Lower angles bend it to the front', while the mano goes 40 -> 120 and the comments at 1886-1891 call that 'bending'. The physical meaning of 120 cannot be settled from the code.",
+  "21. Servo physics are not in the code. D26 gets 544 + a*1856/180 us. With the team's REV Smart Robot Servo (500-2500 us = 270 deg, 1500 us centre) that is about 1.392 physical deg per commanded deg: rest 956 us ~ -73.4 deg from centre, 120 -> 1781 us ~ +37.9 deg, a stroke of ~111 deg (derived). The Servo library's TRIM_DURATION/tick rounding shifts pulses by ~2 us. The models, ranges and speeds of the D8 wrist and D27 servos are unknown.",
+  "22. svmano/svhifive (2314-2323) use the pre-24-Nov pin map and leave manoServos pos/target off rest: wrist 40 after svmano, elbow 90 after svhifive. svMoved = false, so startSide's cancelServoTest does not re-home them, and the next mano starts from these values.",
+  "23. Dead or unused code: manoFollowArm (1630-1637), S_ELBOW_UP (1876-1881), ArmServo.holdMs, rightSide.action, topWasHit/bottomWasHit (written only), stopArms (585, never called), updateTimed (timed is never true).",
+  "24. 'ls' during a mano (2629-2635) cancels the mano but sends only the LEFT arm home. The right arm keeps holding the last ramp target in posMode indefinitely, with cap 60. Intended?",
+  "25. If the climb finishes before the arm, S_ARM_DOWN goes straight to S_IDLE without the 'MANO DONE' print (2002-2003). If a climb command ended the mano climb, S_CLIMB_WAIT prints 'MANO DONE - arm and climb back' although the climb is not back.",
+  "26. holdI carry-over: manoRampStart -> goToAngle resets holdI only if posMode was false (734). After rh/ra/rs/ls/k/m the right arm stays in posMode, so the next mano starts with that holdI (up to +/-60). The target clamp limits it to +/-35, and the first learning step clamps holdI. After 'd' -> A_RETURNING -> stopMotor, posMode is false and holdI restarts at 0. The down ramp always keeps the top-hold holdI.",
+  "27. Reader disagreements, checked against the code: (a) File length: A said 2853, B said 2852. The file has 2853 lines, the last with no newline. (b) updateTimed: A wrote 'now >= endMs'; the code is int32(millis()-endMs) >= 0 (851). It never fires; B is right that runMotor is only called through stopMotor. (c) Sweep durations: both said 3.6 s (wrist back), 2.0 s (elbow up) and 4.8 s (elbow back). Exactly, N steps take (N-1)*period after the first step, plus one pass for 'arrived': wrist back 3.54 s (first step immediate), elbow up 1.975 s after its first step, wrist up 1.475 s, elbow back 4.8 s counted from the last wrist step (its first step comes 60 ms after it). (d) climbHoldHere: A said it is 'reached on the next tick'; that is true only if the climb moved <= 1 deg in the meantime, otherwise it runs the moving branch with posStartErr 0. (e) Up-ramp timeout shortfall: see item 7. (f) Twin step: B said a 1 ms step is adequate; A gave no step. Both are compatible with item 16. All other fields agreed and were confirmed."
+ ],
+ "_source": {
+  "firmware": "C:/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico/wro_puertorico.ino",
+  "sha256": "fab7a0835b999555cad2adaa846904150a2966327eff17b5be7d0dd17b137024",
+  "extracted": "2026-11-27",
+  "workflow": "wf_446c5092-8b8"
+ }
+}

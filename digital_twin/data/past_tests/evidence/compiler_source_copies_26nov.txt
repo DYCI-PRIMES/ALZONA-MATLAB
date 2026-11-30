@@ -1,0 +1,31 @@
+# The compiler's own copy of the source in the 26 Nov build folders (arduino-cli --build-path, session ea423d5e).
+# 1) line-by-line check of sketch/wro_puertorico.ino.cpp (#line markers) against the pinned copies:
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_wrist120\sketch\wro_puertorico.ino.cpp: 3077 lines, maps 2854 .ino lines (max 2854); mtime 1795677708
+  wro_puertorico_1b78fe85.ino sha256 1b78fe85: 2853 lines -> IDENTICAL, every line
+  wro_puertorico_a028a41b.ino sha256 a028a41b: 2853 lines -> 1 lines differ, first [1581]
+     line 1581: cpp='const int MANO_WRIST_ANGLE = 120;   // team, 26 Nov 2026: -10 (was 130)'  ino='const int MANO_WRIST_ANGLE = 150;   // team, 26 Nov 2026: +20 (was 130, briefly 120)'
+  wro_puertorico_fab7a083.ino sha256 fab7a083: 2853 lines -> 3 lines differ, first [440, 612, 1581]
+     line 440: cpp='const float C_GEAR_RATIO = (84.0 / 29.0) * (76.0 / 21.0) * (68.0 / 13.0);   // 3:1 + 4:1 + 5:1'  ino='const float C_GEAR_RATIO = (68.0 / 13.0) * (68.0 / 13.0);                   // 5:1 + 5:1 (new climb motor, 26 Nov 2026;
+     line 612: cpp='const long    C_PROGRESS_COUNTS = 13;   // ~3 deg per HOLD_STUCK_MS = "getting somewhere"'  ino='const long    C_PROGRESS_COUNTS = 13;   // ~6 deg (5:1+5:1 climb) per HOLD_STUCK_MS = "getting somewhere"'
+     line 1581: cpp='const int MANO_WRIST_ANGLE = 120;   // team, 26 Nov 2026: -10 (was 130)'  ino='const int MANO_WRIST_ANGLE = 150;   // team, 26 Nov 2026: +20 (was 130, briefly 120)'
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_wrist150\sketch\wro_puertorico.ino.cpp: 3077 lines, maps 2854 .ino lines (max 2854); mtime 1795678616
+  wro_puertorico_1b78fe85.ino sha256 1b78fe85: 2853 lines -> 1 lines differ, first [1581]
+     line 1581: cpp='const int MANO_WRIST_ANGLE = 150;   // team, 26 Nov 2026: +20 (was 130, briefly 120)'  ino='const int MANO_WRIST_ANGLE = 120;   // team, 26 Nov 2026: -10 (was 130)'
+  wro_puertorico_a028a41b.ino sha256 a028a41b: 2853 lines -> IDENTICAL, every line
+  wro_puertorico_fab7a083.ino sha256 fab7a083: 2853 lines -> 2 lines differ, first [440, 612]
+     line 440: cpp='const float C_GEAR_RATIO = (84.0 / 29.0) * (76.0 / 21.0) * (68.0 / 13.0);   // 3:1 + 4:1 + 5:1'  ino='const float C_GEAR_RATIO = (68.0 / 13.0) * (68.0 / 13.0);                   // 5:1 + 5:1 (new climb motor, 26 Nov 2026;
+     line 612: cpp='const long    C_PROGRESS_COUNTS = 13;   // ~3 deg per HOLD_STUCK_MS = "getting somewhere"'  ino='const long    C_PROGRESS_COUNTS = 13;   // ~6 deg (5:1+5:1 climb) per HOLD_STUCK_MS = "getting somewhere"'
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_climb5x5\sketch\wro_puertorico.ino.cpp: 3077 lines, maps 2854 .ino lines (max 2854); mtime 1795679850
+  wro_puertorico_1b78fe85.ino sha256 1b78fe85: 2853 lines -> 3 lines differ, first [440, 612, 1581]
+     line 440: cpp='const float C_GEAR_RATIO = (68.0 / 13.0) * (68.0 / 13.0);                   // 5:1 + 5:1 (new climb motor, 26 Nov 2026;  ino='const float C_GEAR_RATIO = (84.0 / 29.0) * (76.0 / 21.0) * (68.0 / 13.0);   // 3:1 + 4:1 + 5:1'
+     line 612: cpp='const long    C_PROGRESS_COUNTS = 13;   // ~6 deg (5:1+5:1 climb) per HOLD_STUCK_MS = "getting somewhere"'  ino='const long    C_PROGRESS_COUNTS = 13;   // ~3 deg per HOLD_STUCK_MS = "getting somewhere"'
+     line 1581: cpp='const int MANO_WRIST_ANGLE = 150;   // team, 26 Nov 2026: +20 (was 130, briefly 120)'  ino='const int MANO_WRIST_ANGLE = 120;   // team, 26 Nov 2026: -10 (was 130)'
+  wro_puertorico_a028a41b.ino sha256 a028a41b: 2853 lines -> 2 lines differ, first [440, 612]
+     line 440: cpp='const float C_GEAR_RATIO = (68.0 / 13.0) * (68.0 / 13.0);                   // 5:1 + 5:1 (new climb motor, 26 Nov 2026;  ino='const float C_GEAR_RATIO = (84.0 / 29.0) * (76.0 / 21.0) * (68.0 / 13.0);   // 3:1 + 4:1 + 5:1'
+     line 612: cpp='const long    C_PROGRESS_COUNTS = 13;   // ~6 deg (5:1+5:1 climb) per HOLD_STUCK_MS = "getting somewhere"'  ino='const long    C_PROGRESS_COUNTS = 13;   // ~3 deg per HOLD_STUCK_MS = "getting somewhere"'
+  wro_puertorico_fab7a083.ino sha256 fab7a083: 2853 lines -> IDENTICAL, every line
+
+# 2) SHA-256 of sketch/wro_puertorico.ino.cpp.merged without its 2 header lines and the one final newline arduino-cli adds:
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_wrist120/sketch/wro_puertorico.ino.cpp.merged mtime 2026-11-26 15:21:44 -> 1b78fe85bee069bcce8ed6f924ac092f70fa0e698674c93346e8a6638fdad9e1
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_wrist150/sketch/wro_puertorico.ino.cpp.merged mtime 2026-11-26 15:36:53 -> a028a41b2f13b514b00137ab757fdbaeda8e684ca50ac84e438e7cf35cce5a49
+C:/Users/Robotics/AppData/Local/Temp/claude/91dd19b24f0fb2bd/ea423d5e-dc8e-493b-8060-17da66464efb/scratchpad/build_climb5x5/sketch/wro_puertorico.ino.cpp.merged mtime 2026-11-26 15:57:27 -> fab7a0835b999555cad2adaa846904150a2966327eff17b5be7d0dd17b137024

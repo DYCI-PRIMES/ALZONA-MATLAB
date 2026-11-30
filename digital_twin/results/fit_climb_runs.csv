@@ -1,0 +1,15 @@
+run,firmware,max_push_pct,real_open_lo_s,real_open_hi_s,push5_s,real_close_lo_s,real_close_hi_s,twin_end_s,twin_close_s,twin_ok,note,twin_Tc_Nm,stick_Nm,stick_lo_Nm,stick_hi_Nm,twin_open_s,twin_close_from_start_s
+1,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+2,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+3,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+4,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+5,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+6,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+7,70f999cd,60,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 60 % (3.12 N*m) in this run,NaN,2.32,2.32,Inf,NaN,NaN
+8,70f999cd,60,0.903,0.953,5.062,5.614,5.664,1.315,NaN,0,,0.45,1.74,1.63,1.85,0.926,NaN
+9,70f999cd,60,0.552,0.602,5.062,6.015,6.065,1.17,5.988,1,,0.6,0,NaN,NaN,0.628,5.988
+10,0079d570,35,0.751,0.801,5.06,5.863,5.913,1.456,5.925,1,,0.25,1.01,NaN,NaN,0.746,5.932
+11,0079d570,35,0.501,0.551,5.06,5.913,5.963,1.32,5.952,1,,0.35,0,NaN,NaN,0.564,5.952
+12,0079d570,35,0.5,0.55,5.063,NaN,NaN,1.393,NaN,1,video A: head reaches 95 % of 4.85 deg at 1.379 s (peak 5.25 deg),0.45,0,NaN,NaN,0.586,NaN
+13,0079d570,35,0.7,0.75,NaN,NaN,NaN,1.531,NaN,1,video B: head reaches 95 % of 4.66 deg at 1.603 s (peak 4.82 deg),0.45,0.83,0.7,0.96,0.724,NaN
+14,2282fbf3,35,NaN,NaN,NaN,NaN,NaN,NaN,NaN,1,BOTTOM never opened: break-away above 35 % (1.82 N*m) in this run,NaN,1.02,1.02,Inf,NaN,NaN

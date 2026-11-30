@@ -1,0 +1,226 @@
+# Direct serial trace, 25 Nov 2026, mano_trace.py (session 05e46c7f.jsonl L11716, result recorded 2026-11-25T06:10:05.710Z UTC).
+# The backend was stopped; the script opened COM5 itself. Firmware running: b51ca1ef (see firmware_windows_24_26nov.csv;
+# the backend restart right after this trace is arduino.log L3223 14:09:31). Lines "t R <deg> deg <out> %" = time since the script
+# started, right arm angle (encoder) and output (%) from the firmware's "status" reply. Raw tool output follows.
+Exit code 1
+  0.7 MANO: arm up with the elbow - and the climb up to the TOP switch
+  0.7 > Right -> 103.9 deg at up to 8%
+  0.7 > Climb -> -100000.0 deg at up to 35%
+  0.7 Motor drivers: ENABLED
+  0.7 R 103.9 deg 0 %
+  0.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  1.0 Motor drivers: ENABLED
+  1.0 R 110.0 deg 10 %
+  1.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  1.3 Motor drivers: ENABLED
+  1.3 R 118.2 deg 12 %
+  1.3 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  1.6 Motor drivers: ENABLED
+  1.6 R 118.9 deg 10 %
+  1.6 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  1.8 Motor drivers: ENABLED
+  1.8 R 119.5 deg 9 %
+  1.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  2.1 Motor drivers: ENABLED
+  2.1 R 119.5 deg 10 %
+  2.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  2.4 Motor drivers: ENABLED
+  2.4 R 119.5 deg 10 %
+  2.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  2.7 Motor drivers: ENABLED
+  2.7 R 119.5 deg 10 %
+  2.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  2.7 ! Climb angle move stopped: no encoder count at all - encoder cable loose, or the arm cannot move.
+  2.7 ! MANO: the climb stopped before the TOP switch - down in 3 s
+  3.0 Motor drivers: ENABLED
+  3.0 R 119.5 deg 10 %
+  3.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  3.2 Motor drivers: ENABLED
+  3.2 R 119.5 deg 10 %
+  3.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  3.5 Motor drivers: ENABLED
+  3.5 R 119.5 deg 10 %
+  3.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  3.8 Motor drivers: ENABLED
+  3.8 R 119.5 deg 10 %
+  3.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  4.1 Motor drivers: ENABLED
+  4.1 R 119.5 deg 10 %
+  4.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  4.4 Motor drivers: ENABLED
+  4.4 R 119.5 deg 10 %
+  4.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  4.7 Motor drivers: ENABLED
+  4.7 R 119.5 deg 10 %
+  4.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  5.0 Motor drivers: ENABLED
+  5.0 R 119.5 deg 10 %
+  5.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  5.2 Motor drivers: ENABLED
+  5.2 R 119.5 deg 10 %
+  5.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  5.5 Motor drivers: ENABLED
+  5.5 R 119.5 deg 10 %
+  5.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  5.5 ! BOTTOM limit switch (D14) is pressed - cannot go down further
+  5.8 Motor drivers: ENABLED
+  5.8 R 119.5 deg 10 %
+  5.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  6.0 Motor drivers: ENABLED
+  6.0 R 119.5 deg 10 %
+  6.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  6.3 Motor drivers: ENABLED
+  6.3 R 119.5 deg 10 %
+  6.3 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  6.6 Motor drivers: ENABLED
+  6.6 R 119.5 deg 10 %
+  6.6 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  6.9 Motor drivers: ENABLED
+  6.9 R 119.5 deg 10 %
+  6.9 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  7.2 Motor drivers: ENABLED
+  7.2 R 119.5 deg 10 %
+  7.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  7.2 MANO: wrist back, then the elbow, then the arm
+  7.5 Motor drivers: ENABLED
+  7.5 R 119.5 deg 10 %
+  7.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  7.8 Motor drivers: ENABLED
+  7.8 R 119.5 deg 10 %
+  7.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  8.1 Motor drivers: ENABLED
+  8.1 R 119.5 deg 10 %
+  8.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  8.4 Motor drivers: ENABLED
+  8.4 R 119.5 deg 10 %
+  8.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  8.7 Motor drivers: ENABLED
+  8.7 R 119.5 deg 10 %
+  8.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  9.0 Motor drivers: ENABLED
+  9.0 R 119.5 deg 10 %
+  9.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  9.3 Motor drivers: ENABLED
+  9.3 R 119.5 deg 10 %
+  9.3 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  9.6 Motor drivers: ENABLED
+  9.6 R 119.5 deg 10 %
+  9.6 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+  9.9 Motor drivers: ENABLED
+  9.9 R 119.5 deg 10 %
+  9.9 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 10.2 Motor drivers: ENABLED
+ 10.2 R 119.5 deg 10 %
+ 10.2 Speed 20%, reverse
+
+... [2335 characters truncated] ...
+
+ 35%, limits ON
+ 15.1 > Right -> 120.2 deg at up to 8%
+ 15.4 Motor drivers: ENABLED
+ 15.4 R 120.2 deg 8 %
+ 15.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 15.7 Motor drivers: ENABLED
+ 15.7 R 120.2 deg 2 %
+ 15.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 16.0 Motor drivers: ENABLED
+ 16.0 R 118.9 deg -1 %
+ 16.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 16.2 Motor drivers: ENABLED
+ 16.2 R 116.8 deg -3 %
+ 16.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 16.5 Motor drivers: ENABLED
+ 16.5 R 114.1 deg -4 %
+ 16.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 16.8 Motor drivers: ENABLED
+ 16.8 R 111.4 deg -2 %
+ 16.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 17.1 Motor drivers: ENABLED
+ 17.1 R 109.3 deg -6 %
+ 17.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 17.4 Motor drivers: ENABLED
+ 17.4 R 107.3 deg -4 %
+ 17.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+python.exe : Traceback (most recent call last):
+At line:1 char:502
++ ... rt-Sleep 3; & "C:\Users\Robotics\Documents\alzona-final\gsp-env\Scrip ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\Robotics\AppData\Local\Temp\claude\dc308e83ea14fccc\05e46c7f-c737-4c28-9b5d-588b838862f3\scratchpad\ma
+no_trace.py", line 34, in <module>
+    print(t, "R", m.group(1) + " deg", m.group(2) + " %" if m else l)
+                  ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'
+ 17.7 Motor drivers: ENABLED
+ 17.7 R 106.6 deg -7 %
+ 17.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 18.0 Motor drivers: ENABLED
+ 18.0 R 104.6 deg -10 %
+ 18.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 18.3 Motor drivers: ENABLED
+ 18.3 R 102.6 deg -11 %
+ 18.3 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 18.6 Motor drivers: ENABLED
+ 18.6 R 101.2 deg -11 %
+ 18.6 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 18.9 Motor drivers: ENABLED
+ 18.9 R 99.2 deg -9 %
+ 18.9 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 19.2 Motor drivers: ENABLED
+ 19.2 R 97.8 deg -13 %
+ 19.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 19.5 Motor drivers: ENABLED
+ 19.5 R 95.1 deg -13 %
+ 19.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 19.8 Motor drivers: ENABLED
+ 19.8 R 94.4 deg -14 %
+ 19.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 20.1 Motor drivers: ENABLED
+ 20.1 R 91.7 deg -12 %
+ 20.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 20.4 Motor drivers: ENABLED
+ 20.4 R 90.3 deg -13 %
+ 20.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 20.7 Motor drivers: ENABLED
+ 20.7 R 88.3 deg -17 %
+ 20.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 21.0 Motor drivers: ENABLED
+ 21.0 R 86.9 deg -17 %
+ 21.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 21.2 Motor drivers: ENABLED
+ 21.2 R 84.9 deg -20 %
+ 21.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 21.5 Motor drivers: ENABLED
+ 21.5 R 83.5 deg -21 %
+ 21.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 21.8 Motor drivers: ENABLED
+ 21.8 R 82.2 deg -25 %
+ 21.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 22.1 Motor drivers: ENABLED
+ 22.1 R 80.1 deg -26 %
+ 22.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 22.4 Motor drivers: ENABLED
+ 22.4 R 78.8 deg -27 %
+ 22.4 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 22.7 Motor drivers: ENABLED
+ 22.7 R 77.4 deg -30 %
+ 22.7 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 23.0 Motor drivers: ENABLED
+ 23.0 R 71.3 deg -25 %
+ 23.0 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 23.2 Motor drivers: ENABLED
+ 23.2 R 67.9 deg -15 %
+ 23.2 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 23.5 Motor drivers: ENABLED
+ 23.5 R 68.6 deg -17 %
+ 23.5 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 23.8 Motor drivers: ENABLED
+ 23.8 R 67.9 deg -20 %
+ 23.8 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 24.1 Motor drivers: ENABLED
+ 24.1 R 67.9 deg -20 %
+ 24.1 Speed 20%, reverse speed 5%, climb speed 35%, climb return 35%, limits ON
+ 24.3 Motor drivers: ENABLED
+backend up | robot: True

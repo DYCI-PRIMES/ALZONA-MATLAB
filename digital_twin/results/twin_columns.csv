@@ -1,0 +1,6 @@
+twin,firmware,fixClimbOverflow,plant,what_it_tests
+nominal,a028a41b,0,fitted arm; climb ESTIMATE placeholders (gearbox 5:1+5:1: no bow data),"the whole mano with a moving climb"
+fixClimbOverflow,a028a41b,1,fitted arm; climb ESTIMATE placeholders (gearbox 5:1+5:1: no bow data),"the line-827 fix: climb starts at 35 % instead of 5 %"
+climbBlocked,a028a41b,0,climb locked from power-on,"the robot's 26 Nov condition: climb rows = firmware timers only (holdI wind-up, C_ENC_SILENT_MS 1500, 3 s wait)"
+fixClimbBlocked,a028a41b,1,climb locked from power-on,"the same with the fix: if it also matches, the climb rows cannot tell the overflow from the fix"
+armHeavy2x,a028a41b,0,climb locked + fitted arm masses x2 (0.21 + 0.12 kg),"the 15:39:17 arm abort: not enough arm torque under the 35 % mano cap at ~40 deg"

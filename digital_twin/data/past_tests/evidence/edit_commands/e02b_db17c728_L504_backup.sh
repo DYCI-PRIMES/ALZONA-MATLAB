@@ -1,0 +1,1 @@
+cp "C:/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico/wro_puertorico.ino" "C:/Users/Robotics/Desktop/climb-switch-backup/wro_puertorico_v13_before_wrist.ino" && mkdir -p "C:/Users/Robotics/AppData/Local/Temp/claude/dc308e83ea14fccc/db17c728-f6ee-4b7f-a468-ce072b2b0842/scratchpad/check" && ls "C:/Users/Robotics/Desktop/climb-switch-backup/" | grep v13

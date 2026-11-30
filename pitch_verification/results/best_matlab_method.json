@@ -1,0 +1,5 @@
+{
+  "method": "NCF",
+  "correct_pct": 94.898401386748844,
+  "rule": "highest correct_pct (voiced frames shown within 50 cents) over all tone clips"
+}

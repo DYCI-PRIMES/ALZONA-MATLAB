@@ -1,0 +1,52 @@
+# Direct serial trace, 25 Nov 2026, shoulder_only.py (session 05e46c7f.jsonl L11855, result recorded 2026-11-25T06:26:25.444Z UTC).
+# The backend was stopped; the script opened COM5 itself. Firmware running: 1143d126 (see firmware_windows_24_26nov.csv;
+# the backend restart right after this trace is arduino.log L3402 14:25:51). Lines "t R <deg> deg <out> %" = time since the script
+# started, right arm angle (encoder) and output (%) from the firmware's "status" reply. Raw tool output follows.
+  0.4 >>> ra 30
+  0.4 > Right -> 50.0 deg at up to 20%
+  0.4 R 12.2 deg 0 %
+  0.7 R 37.4 deg 14 %
+  0.9 > Right reached 49.6 deg (holding)
+  1.0 R 50.3 deg 4 %
+  1.3 R 47.5 deg 10 %
+  1.6 R 48.9 deg 9 %
+  1.8 R 48.9 deg 11 %
+  2.1 R 49.6 deg 9 %
+  2.4 R 49.6 deg 9 %
+  2.7 R 49.6 deg 9 %
+  3.0 R 49.6 deg 9 %
+  3.3 R 49.6 deg 9 %
+  3.6 R 49.6 deg 9 %
+  3.9 R 49.6 deg 9 %
+  4.1 R 49.6 deg 9 %
+  4.4 R 49.6 deg 9 %
+  4.7 R 49.6 deg 9 %
+  5.0 R 49.6 deg 9 %
+  5.3 R 49.6 deg 9 %
+  5.6 R 49.6 deg 9 %
+  5.8 R 49.6 deg 9 %
+  6.1 R 49.6 deg 9 %
+  6.4 R 49.6 deg 9 %
+  6.7 >>> rh
+  6.7 > Right -> 0.0 deg at up to 5%
+  6.7 R 49.6 deg 9 %
+  6.9 R 48.2 deg 4 %
+  7.2 R 47.5 deg 4 %
+  7.5 R 38.0 deg -2 %
+  7.8 R 33.3 deg -2 %
+  8.1 R 28.5 deg -2 %
+  8.4 R 25.1 deg -2 %
+  8.7 R 24.5 deg -2 %
+  9.0 R 24.5 deg -6 %
+  9.3 R 16.3 deg -6 %
+  9.5 R 1.4 deg -17 %
+  9.8 R -5.4 deg -2 %
+ 10.0 > Right reached -0.7 deg (holding)
+ 10.1 R -0.7 deg -4 %
+ 10.4 R 0.0 deg -4 %
+ 10.7 R 0.0 deg -4 %
+ 10.9 R 0.0 deg -4 %
+ 11.2 R 0.0 deg -4 %
+ 11.5 R 0.0 deg -4 %
+
+backend up | robot: True

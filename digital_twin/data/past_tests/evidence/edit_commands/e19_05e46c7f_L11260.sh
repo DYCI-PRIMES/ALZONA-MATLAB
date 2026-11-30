@@ -1,0 +1,1 @@
+cd /c/Users/Robotics/Documents/alzona-final/arduino/wro_puertorico && cp wro_puertorico.ino /c/Users/Robotics/Desktop/climb-switch-backup/wro_puertorico_before_mano120_slower.ino && grep -n "MANO_TARGET_DEG   =\|MANO_ARM_DOWN_DEG_S =\|MANO_SWEEP_BACK_MS =\|R_MAX_DEG" wro_puertorico.ino | head -5

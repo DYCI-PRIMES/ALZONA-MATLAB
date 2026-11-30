@@ -1,0 +1,26 @@
+input,TOL_IN,TOL_OUT,HOLD_FRAMES,SILENCE_FRAMES,frames,frames_model,frames_read_wrong,state_mismatches,first_mismatch_frame,max_dev_diff_cents,display_changes
+stress,15,15,0,18,3807,3807,0,0,NaN,0,1098
+16:00 Isang Mundo,15,15,0,18,4453,4453,0,0,NaN,0,774
+18:05 Isang Mundo,15,15,0,18,4469,4469,0,0,NaN,0,1317
+18:08 Isang Mundo,15,15,0,18,4470,4470,0,0,NaN,0,1168
+18:10 Lupang Hinirang,15,15,0,18,4341,4341,0,0,NaN,0,1111
+stress,10,20,3,6,3807,3807,0,0,NaN,0,100
+16:00 Isang Mundo,10,20,3,6,4453,4453,0,0,NaN,0,426
+18:05 Isang Mundo,10,20,3,6,4469,4469,0,0,NaN,0,281
+18:08 Isang Mundo,10,20,3,6,4470,4470,0,0,NaN,0,331
+18:10 Lupang Hinirang,10,20,3,6,4341,4341,0,0,NaN,0,304
+stress,25,30,9,18,3807,3807,0,0,NaN,0,69
+16:00 Isang Mundo,25,30,9,18,4453,4453,0,0,NaN,0,78
+18:05 Isang Mundo,25,30,9,18,4469,4469,0,0,NaN,0,25
+18:08 Isang Mundo,25,30,9,18,4470,4470,0,0,NaN,0,44
+18:10 Lupang Hinirang,25,30,9,18,4341,4341,0,0,NaN,0,40
+stress,30,40,15,30,3807,3807,0,0,NaN,0,17
+16:00 Isang Mundo,30,40,15,30,4453,4453,0,0,NaN,0,28
+18:05 Isang Mundo,30,40,15,30,4469,4469,0,0,NaN,0,4
+18:08 Isang Mundo,30,40,15,30,4470,4470,0,0,NaN,0,5
+18:10 Lupang Hinirang,30,40,15,30,4341,4341,0,0,NaN,0,14
+stress,30,40,3,18,3807,3807,0,0,NaN,0,52
+16:00 Isang Mundo,30,40,3,18,4453,4453,0,0,NaN,0,100
+18:05 Isang Mundo,30,40,3,18,4469,4469,0,0,NaN,0,33
+18:08 Isang Mundo,30,40,3,18,4470,4470,0,0,NaN,0,68
+18:10 Lupang Hinirang,30,40,3,18,4341,4341,0,0,NaN,0,61

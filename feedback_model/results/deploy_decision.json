@@ -1,0 +1,66 @@
+{
+  "made_by": "deploy_check.m (MATLAB 2026b), 2026-11-20 15:57",
+  "rule": "DEPLOY = true only if ALL hold, on the review's frames (pitch.js, leak-cancelled singer channel) and truths: C1 pooled green on/off changes per second of singing below today's; C2 pooled discrimination at least today's under BOTH the note-target and the intonation-only truth; C3 on each take (18:05, 18:08, 18:10) the discrimination under the intonation-only truth not lower than today's by more than 0.10. Pooled: flicker over all 4 takes, notes over the 3 judged takes, as review_feedback_checks.m.",
+  "deploy": true,
+  "parameters": {
+    "TOL_IN": 15,
+    "TOL_OUT": 20,
+    "HOLD_FRAMES": 0,
+    "SILENCE_FRAMES": 18,
+    "HOLD_ms": 0,
+    "SILENCE_ms": 300,
+    "frame_rate_hz": 60
+  },
+  "reference": "ALZONA's tuning measured on her part files, cents vs A440: the median over every note of the parts she plays (results/part_tuning.json; in the takes alzona_tuning_cents of results/<take>_check.json)",
+  "today": "live page: |cents from the nearest A440 semitone| <= 15, every frame, no hysteresis",
+  "criteria": [
+    {
+      "criterion": "C1 pooled green flicker: candidate < today",
+      "truth": "",
+      "take": "pooled (flicker 4 takes, notes 3 takes)",
+      "today": 15.583363341735687,
+      "candidate": 14.087144400432122,
+      "met": true
+    },
+    {
+      "criterion": "C2 pooled discrimination: candidate >= today",
+      "truth": "note-target",
+      "take": "pooled (flicker 4 takes, notes 3 takes)",
+      "today": 0.24929577464788721,
+      "candidate": 0.30035211267605622,
+      "met": true
+    },
+    {
+      "criterion": "C2 pooled discrimination: candidate >= today",
+      "truth": "intonation-only",
+      "take": "pooled (flicker 4 takes, notes 3 takes)",
+      "today": 0.44474393530997314,
+      "candidate": 0.48831985624438445,
+      "met": true
+    },
+    {
+      "criterion": "C3 one take: candidate >= today - 0.10",
+      "truth": "intonation-only",
+      "take": "18:05 Isang Mundo",
+      "today": 0.66250000000000009,
+      "candidate": 0.60000000000000009,
+      "met": true
+    },
+    {
+      "criterion": "C3 one take: candidate >= today - 0.10",
+      "truth": "intonation-only",
+      "take": "18:08 Isang Mundo",
+      "today": 0.30496453900709231,
+      "candidate": 0.39929078014184394,
+      "met": true
+    },
+    {
+      "criterion": "C3 one take: candidate >= today - 0.10",
+      "truth": "intonation-only",
+      "take": "18:10 Lupang Hinirang",
+      "today": 0.32047685834502104,
+      "candidate": 0.40603085553997209,
+      "met": true
+    }
+  ]
+}
