@@ -19,20 +19,53 @@ P = plant_params();
 T100 = F.T100_Nm;  g = P.gravity_mps2;
 prim = "primary runs 1,2,3,5-8,43-54,62,64-66 (24-25 Nov, arduino.log via data/past_tests) + direct trace 25 Nov 14:25 (shoulder_only)";
 secList = "secondary runs 4 (elbow off, pose unknown), 63 (elbow bent at rest), 55-61, 67-73, 87, 88, 92-100, 102 (elbow moving in the rise)";
-meth = sprintf(['set membership on a grid (fit_arm): reduced mano model validated vs the full twin; ' ...
-    'each run may have its own battery factor within 1+-%.3f; static holds H1-H5'], F.band);
+% how far the reduced mano model was checked against the full twin
+% (sim/fit_validate_reduced.m, results/fit_reduced_validation.csv): it must
+% include the fitted point itself (1 Dec 2026: before, it had no row there)
+valNote = "reduced mano model (not yet validated vs the full twin: run fit_validate_reduced)";
+vFile = fullfile(resDir, 'fit_reduced_validation.csv');
+if isfile(vFile)
+    VV = readtable(vFile, 'TextType', 'string');
+    atFit = abs(VV.g_pct - F.best.g_pct) < 1e-9 & abs(VV.f_pct - F.best.f_pct) < 1e-9 & ...
+        abs(VV.c_pct - F.best.c_pct) < 1e-9;
+    if any(atFit)
+        valNote = sprintf(['reduced mano model validated vs the full twin (results/fit_reduced_validation.csv: ' ...
+            '%d of %d comparisons give the same outcome; at the fitted point %g / %g / %g %%: %d of %d, ' ...
+            'battery factors %s, 3 firmware versions)'], nnz(VV.same_outcome), height(VV), ...
+            F.best.g_pct, F.best.f_pct, F.best.c_pct, nnz(VV.same_outcome(atFit)), nnz(atFit), ...
+            strjoin(compose('%.2f', unique(VV.s(atFit))).', ' / '));
+    else
+        valNote = "reduced mano model validated vs the full twin near, NOT at, the fitted point (results/fit_reduced_validation.csv)";
+    end
+end
+meth = sprintf(['set membership on a grid (fit_arm): %s; ' ...
+    'each run may have its own battery factor within 1+-%.3f; static holds H1-H5'], valNote, F.band);
 % phi is NOT fitted with g, f, c: it is fixed first (it sets the arm's inertia),
 % so every g, f, c below holds AT this phi. How many primary runs the same
 % (g,f,c) explains at the other phi values tried (fit_arm stage 3):
 Q = F.secondaryPhi;
-phiMax = P.right.foreCom_m / (P.right.upperLength_m + P.right.foreCom_m);   % 0.360: above it the upper-arm mass < 0
+phiMax = P.right.foreCom_m / (P.right.upperLength_m + P.right.foreCom_m);   % 0.446 (0.196 m upper arm, since 1 Dec 2026; 0.360 with 0.28 m): above it the upper-arm mass < 0
 oth = abs(Q.phi - F.phi) > 1e-9 & Q.phi <= phiMax;
 nOth = unique(Q.primary_explained(oth));                    % 21 (one number when they all agree)
 meth = meth + sprintf("; phi fixed at %.3g (ESTIMATE, it sets the arm's inertia: at phi %.2f-%.2f this (g,f,c) explains %s of %d primary runs)", ...
     F.phi, min(Q.phi(oth)), max(Q.phi(oth)), strjoin(string(nOth.'), "-"), max(Q.primary_explained));
 rows = {};
 add = @(name, v, lo, hi, unit, src, how, field) {name, v, lo, hi, unit, src, how, field};
-t100note = "; x T100 (datasheet, NOT identifiable); grid steps f 2 %, c = f x {0,1/4,1/2,3/4,1} (c <= f is a model rule: c's upper end 12 = f)";
+t100note = "; x T100 (datasheet, NOT identifiable); grid steps f 2 %, c = f x {0,1/4,1/2,3/4,1} (c <= f is a model rule)";
+% the printed parts' mass x CoM, from results/fit_cad_crosscheck.csv (run fit_cad_crosscheck first)
+cadNote = "see results/fit_cad_crosscheck.csv";
+cadFile = fullfile(resDir, 'fit_cad_crosscheck.csv');
+if isfile(cadFile)
+    X = readtable(cadFile, 'TextType', 'string');
+    kPl = startsWith(X.item, "TOTAL placed");  kAll = startsWith(X.item, "TOTAL all printed");
+    if any(kPl) && any(kAll)
+        cadNote = sprintf("the printed parts give %.3f (drawn parts + servos, walls only) to %.3f kg*m (all parts solid) IF all were on the arm (results/fit_cad_crosscheck.csv)", ...
+            X.moment_lo_kgm(find(kPl, 1)), X.moment_hi_kgm(find(kAll, 1)));
+    end
+end
+% the two primary runs that set the battery band (fit_arm_runs.csv)
+Aruns = readtable(fullfile(resDir, 'fit_arm_runs.csv'), 'TextType', 'string');
+s45 = Aruns.s_max_explaining(Aruns.run == 45);  s48 = Aruns.s_min_explaining(Aruns.run == 48);
 % ---------------- arm
 Rg = F.range.g_pct;  Rf = F.range.f_pct;  Rc = F.range.c_pct;
 rows(end + 1, :) = add("arm gravity torque, horizontal, elbow straight (g)", F.best.g_pct, Rg(1), Rg(2), ...
@@ -40,9 +73,10 @@ rows(end + 1, :) = add("arm gravity torque, horizontal, elbow straight (g)", F.b
 rows(end + 1, :) = add("arm gravity torque, horizontal, elbow straight", F.best.g_pct / 100 * T100, ...
     Rg(1) / 100 * T100, Rg(2) / 100 * T100, "N*m at 12 V", prim, meth + "; x T100 (datasheet motor, 0.97^2 gearbox, 12 V; NOT identifiable)", ...
     "g*(upperMass*upperCom + foreMass*(upperLength+foreCom))");
-rows(end + 1, :) = add("arm mass x centre-of-mass distance (whole arm, straight)", F.best.g_pct / 100 * T100 / g, ...
-    Rg(1) / 100 * T100 / g, Rg(2) / 100 * T100 / g, "kg*m", prim, ...
-    "the line above / g; DEPENDS ON T100 (datasheet): the printed parts give 0.08-0.39 kg*m IF all were on the arm (results/fit_cad_crosscheck.csv)", "");
+ks = 1;  if isfield(P.right, 'armAngleScale'), ks = P.right.armAngleScale; end   % real arm deg per firmware deg (1 Dec 2026)
+rows(end + 1, :) = add("arm mass x centre-of-mass distance (whole arm, straight)", F.best.g_pct / 100 * T100 / (g * ks), ...
+    Rg(1) / 100 * T100 / (g * ks), Rg(2) / 100 * T100 / (g * ks), "kg*m", prim, ...
+    sprintf("the line above / (g x armAngleScale %.2f: the shaft feels the arm's weight x armAngleScale); DEPENDS ON T100 (datasheet): ", ks) + cadNote, "");
 rows(end + 1, :) = add(sprintf("shoulder break-away friction (f = %g %% of T100, range %g-%g %%)", F.best.f_pct, Rf), ...
     F.best.f_pct / 100 * T100, Rf(1) / 100 * T100, Rf(2) / 100 * T100, "N*m", prim, meth + t100note, "right.stiction_Nm");
 rows(end + 1, :) = add(sprintf("shoulder sliding friction (c = %g %% of T100, range %g-%g %%)", F.best.c_pct, Rc), ...
@@ -53,7 +87,7 @@ rows(end + 1, :) = add("load at the cap: (g + c) / 35 %", (F.best.g_pct + F.best
 rows(end + 1, :) = add("run-to-run battery/torque factor band (+-)", F.band, 0, F.band, "-", prim, ...
     "smallest band on the 0.02 grid that lets one (g,f,c) explain every primary run: e.g. primary runs 45 (stall, a4007c9e) " + ...
     "and 48 (normal, 0dfe4a3d), same start 0 deg and target 115 deg (the twin gives them the same rise at s = 1), " + ...
-    "need s <= 0.965 and s >= 0.990 (fit_arm_runs.csv)", "");
+    sprintf("need s <= %.3f and s >= %.3f (fit_arm_runs.csv)", s45, s48), "");
 tried = sprintf('%g, ', Q.phi);  tried = tried(1:end - 2);
 cnt = strjoin(compose("%d+%d", Q.primary_explained, Q.secondary_explained), ", ");
 rows(end + 1, :) = add("forearm share of the gravity torque (phi) - ESTIMATE", F.phi, min(Q.phi(Q.phi <= phiMax)), max(Q.phi(Q.phi <= phiMax)), ...
@@ -63,24 +97,28 @@ rows(end + 1, :) = add("forearm share of the gravity torque (phi) - ESTIMATE", F
     "leads only because (g,f,c) were fitted at this phi; on the secondary runs it explains " + ...
     Q.secondary_explained(abs(Q.phi - F.phi) < 1e-9) + ", the others up to " + max(Q.secondary_explained(oth)) + ...
     ". ESTIMATE; rests on the elbow geometry (ESTIMATE)", "");
-M = F.best.g_pct / 100 * T100 / g;  ML = Rg / 100 * T100 / g;
+M = F.best.g_pct / 100 * T100 / (g * ks);  ML = Rg / 100 * T100 / (g * ks);   % the shaft feels the arm's weight x armAngleScale
 m2 = F.phi * M / P.right.foreCom_m;  m1 = ((1 - F.phi) * M - m2 * P.right.upperLength_m) / P.right.upperCom_m;
 m2L = F.phi * ML / P.right.foreCom_m;  m1L = ((1 - F.phi) * ML - m2L * P.right.upperLength_m) / P.right.upperCom_m;
 kgNote = "; DEPENDS ON T100 (datasheet) and phi (ESTIMATE); NOT a measured mass: see results/fit_cad_crosscheck.csv - IF all the printed parts were on the arm they suggest a heavier arm and a stronger effective motor";
 rows(end + 1, :) = add("upper arm mass (with the photo lengths)", m1, m1L(1), m1L(2), "kg", prim, ...
-    "from the gravity torque, phi and upperLength 0.28 / upperCom 0.14 m" + kgNote, "right.upperMass_kg");
+    sprintf("from the gravity torque, phi and upperLength %.3g / upperCom %.3g m", P.right.upperLength_m, P.right.upperCom_m) + kgNote, "right.upperMass_kg");
 rows(end + 1, :) = add("forearm + wrist servo + hand mass", m2, m2L(1), m2L(2), "kg", prim, ...
-    "from the gravity torque, phi and foreCom 0.158 m" + kgNote, "right.foreMass_kg");
+    sprintf("from the gravity torque, phi and foreCom %.3g m", P.right.foreCom_m) + kgNote, "right.foreMass_kg");
 A = readtable(fullfile(resDir, 'fit_arm_runs.csv'), 'TextType', 'string');
 pr = A.use == "primary";  se = A.use == "secondary";
 miss = A.run(se & A.explained_in_band ~= 1);
+mStall = se & A.explained_in_band ~= 1 & A.real_outcome == "stall" & A.twin_outcome_s1 == "normal";   % real stalls the twin finishes
+mOther = se & A.explained_in_band ~= 1 & ~mStall;                                                    % e.g. the right outcome at the wrong time
+missWhy = sprintf("%d real stalls the twin finishes", nnz(mStall));
+if any(mOther), missWhy = missWhy + " + " + strjoin(string(A.run(mOther).'), ', ') + " timing/outcome"; end
 % counts: the range columns are not used (NaN); the unit says "of how many"
 rows(end + 1, :) = add("arm: primary manos explained (IN-SAMPLE: the fit requires them)", nnz(A.explained_in_band(pr) == 1), NaN, NaN, ...
     "runs of " + nnz(pr), prim, ...
     sprintf("(g,f,c) are kept only if every primary run is explained with its own battery factor in 1+-%.2f: by construction, not a validation (results/fit_arm_runs.csv)", F.band), "");
 rows(end + 1, :) = add("arm: secondary manos explained (not used to fit g, f, c)", nnz(A.explained_in_band(se) == 1), NaN, NaN, ...
     "runs of " + nnz(se), secList, "missed: runs " + strjoin(string(miss.'), ' ') + ...
-    " (6 real stalls of group C the twin finishes + 60, 92 timing): all with the elbow moving in the rise - the elbow geometry is an ESTIMATE", "");
+    " (" + missWhy + "): all with the elbow moving in the rise - the elbow bend's direction is from the team video of 30 Nov 2026, its size and the arm layout are ESTIMATES", "");
 rows(end + 1, :) = add("motor torque at 100 % duty, shoulder, held still (T100)", T100, NaN, NaN, "N*m at 12 V", ...
     "REV-41-1291 datasheet + 18.93:1 + 0.97^2", "NOT identifiable from these data: every torque above is relative to it", "");
 % ---------------- climb / bow

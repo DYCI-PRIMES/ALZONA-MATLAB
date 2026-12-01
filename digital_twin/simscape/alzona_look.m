@@ -19,7 +19,9 @@ function L = alzona_look(geo)
 %              on top, standing above the shoulders, with gold vines. Each
 %              one turns WITH its upper arm.
 %     arms     white PVC tubes, a white ball elbow in a fork, a white
-%              3D-printed hand (four fingers and a thumb)
+%              3D-printed hand (four fingers and a thumb); at rest the
+%              palm faces her body and the thumb points forward (photos
+%              5/6 of 28 Nov; since 1 Dec 2026, was palm back)
 %     waist    a shiny gold satin sash over a gold printed belt, a small
 %              orange device on the left hip
 %     skirt    a big floor-length cone of painted panels in a grid with gold
@@ -272,8 +274,11 @@ d.helmetR = [0.124 0.119 0.140]; % helmet ~24 cm wide, ~28 cm tall
 d.visorTilt = 30;                % deg: the visor looks forward and a little down
 d.visorHalfAngle = deg2rad(52);  % visor size (it reaches the bottom of the helmet)
 d.ringX = -0.010;  d.ringZ = -0.012;  d.ringR = 0.058;   % black side rings
-% torso profile [z  half-depth  half-width] (m); the shoulders reach the sleeves
-zS = d.shoulder(3);
+% torso profile [z  half-depth  half-width] (m); the shoulders reach the sleeves.
+% The blouse hangs from the SHOULDER LINE, 5 cm below the sleeve tops (as
+% drawn since 27 Nov), not from the shoulder axle: since 1 Dec 2026 the axle
+% sits 13.4 cm inside the sleeve (sm_params), and the blouse must not move with it.
+zS = d.shoulder(3) + d.sleeveTop - 0.05;
 yIn = abs(d.shoulder(2)) - d.sleeveWidth - 0.008;        % leave a small gap to the sleeve
 % (the waist fits inside the real belt: a ring of ~24 cm, see the STL parts)
 d.torsoProfile = [ ...
@@ -608,7 +613,7 @@ for side = [-1 1]
     A{end+1} = pt('sleeveGold', 'shoulder', 'gold', F, V);
 end
 % short cream shoulder joint between the body and the sleeve (inside = +Y for the right arm)
-[F, V] = cylAlong([0 0.03 0], [0 abs(d.shoulder(2)) - 0.175 0], 0.030);
+[F, V] = cylAlong([0 0.03 0], [0 max(abs(d.shoulder(2)) - 0.175, 0.045) 0], 0.030);   % hidden inside the sleeve
 A{end+1} = pt('shoulderAxle', 'shoulder', 'shellIn', F, V);
 
 % ---- 'upper' body (below servo D27): white tube + ball elbow ----
@@ -647,7 +652,7 @@ A{end+1} = pt('wristRing', 'forearm', 'pvc', F, V);
 [F, V] = lathe([0.0397 0.0397], [zt - 0.013 zt - 0.018], 32);   % clear glue ring
 A{end+1} = pt('wristRing', 'forearm', 'glue', F, V);
 
-% ---- 'hand' body: white printed hand, palm toward the back (-X) ----
+% ---- 'hand' body: white printed hand, palm toward her body (+Y) at rest ----
 A{end+1} = handPiece(d);
 end
 
@@ -699,6 +704,7 @@ p2 = p1 + 0.017 * [-0.62 0.05 -0.78] / norm([-0.62 0.05 -0.78]);
 [Fk, Vk] = capsuleFV(p0, p1, 0.0088);  [F, V] = merge(F, V, Fk, Vk);
 [Fk, Vk] = capsuleFV(p1, p2, 0.0080);  [F, V] = merge(F, V, Fk, Vk);
 V(:, 3) = V(:, 3) * hl / 0.10;                   % fit the measured hand length
+V = V * [0 1 0; -1 0 0; 0 0 1]';                 % turned -90 deg about the arm: palm toward her body, thumb forward (as the STL hand below)
 a = pt('hand', 'hand', 'print', F, V);
 end
 
@@ -833,13 +839,18 @@ lib(end+1) = row('elbowBall', 'elbow_cover_v3_ALL_p01.mat', 'upper', Rx(-90), 27
 lib(end+1) = row('elbowBall', 'elbow_cover_v3_ALL_p02.mat', 'upper', Rx(-90), 90, [0 0 d.elbowZ], 'print', '');
 lib(end+1) = row('elbowBall', 'elbow_cover_v3_ALL_p03.mat', 'upper', Rx(-90), NaN, [0 0.048 d.elbowZ], 'print', '');
 lib(end+1) = row('elbowBall', 'elbow_cover_v3_ALL_p04.mat', 'upper', Rx(90), NaN, [0 -0.048 d.elbowZ], 'print', '');
-% RIGHT HAND (STL part 10: fingers +z, palm +y, thumb -x). On the robot the
-% fingers point down (-Z), the palm faces back (-X), the thumb is on the
-% body side (+Y). The wrist cylinder (4-5 cm) hides inside the forearm end;
-% the fingertips are ~11.5 cm below the wrist joint. The left hand is the
-% mirror image (= STL part 9).
-lib(end+1) = row('hand', 'arm_wrist_hand_ALL_p10.mat', 'hand', [0 -1 0; -1 0 0; 0 0 -1], NaN, ...
-    [-0.0105 0.0055 -0.0357], 'print', '');
+% RIGHT HAND (STL part 10: fingers +z, palm +y, thumb -x). On the robot at
+% rest the fingers point down (-Z), the palm faces her body (+Y) and the
+% thumb points forward (+X): team photos 5/6 of 28 Nov (medium confidence).
+% CHANGED 1 Dec 2026: until 30 Nov the palm faced back (-X), thumb +Y
+% (R0 [0 -1 0; -1 0 0; 0 0 -1], t [-0.0105 0.0055 -0.0357]); that left the
+% palm facing AWAY from her at the top of the mano, against the team video
+% of 30 Nov 2026 (palm toward her face). The new R0 is the old one turned
+% -90 deg about the arm (Rz(-90)). Pictures only. The wrist cylinder
+% (4-5 cm) hides inside the forearm end; the fingertips are ~11.5 cm below
+% the wrist joint. The left hand is the mirror image (= STL part 9).
+lib(end+1) = row('hand', 'arm_wrist_hand_ALL_p10.mat', 'hand', [-1 0 0; 0 1 0; 0 0 -1], NaN, ...
+    [0.0055 0.0105 -0.0357], 'print', '');
 end
 
 function r = row(name, file, body, R0, ring, t, mat, wide)

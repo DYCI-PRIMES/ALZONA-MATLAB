@@ -12,7 +12,9 @@ classdef TwinScenarioTest < matlab.unittest.TestCase
     %   2282fbf3 (3:1+4:1+5:1, speed limit, power cap); its climb law is
     %   checked in ClimbLawTest and against the robot's own telemetry in
     %   TelemetryTest / TelemetryReplayTest; here it runs the 27 Nov bow with
-    %   the dead climb encoder (scenario "encoderDead").
+    %   the dead climb encoder (scenario "encoderDead") and a mano with the
+    %   climb not connected (scenario "climbUnplugged", as the team left it on
+    %   purpose for the 30 Nov video and the 1 Dec 2026 manos).
     %   Run:  results = runtests('TwinScenarioTest')      (about 2 minutes)
     %
     %   Many numbers of the plant are placeholders (plant_params.m, "ESTIMATE").
@@ -142,12 +144,37 @@ classdef TwinScenarioTest < matlab.unittest.TestCase
         function heavierArmStallsUnderTheManoCap(tc)
             % The arm's timing "matches" the robot only while gravity +
             % friction need less than the 35 % mano cap (789-790). With both
-            % arm masses doubled (the FITTED masses x2: gravity 44 % of T100,
-            % above the 35 % cap) the twin stalls just below the 40 deg elbow
-            % latch and aborts exactly like the real mano of 26 Nov 15:39:17:
-            % lag guard about 3 s after the start, back to 0.7 deg, back at
-            % the start. (The climb's own lines, e.g. its TOP event, may come
-            % in between: they are left out of the arm's sequence.)
+            % arm masses doubled (the FITTED masses x2: gravity 52 % of T100
+            % since the fit of 1 Dec 2026, above the 35 % cap) the twin stalls
+            % and aborts like the real mano of 26 Nov 15:39:17 (a what-if: the
+            % cause of that real stop is not established): lag guard about
+            % 3 s after the start, back within one encoder count of the
+            % start, back at the start. (The climb's own lines, e.g. its TOP
+            % event, may come in between: they are left out of the arm's
+            % sequence.)
+            % CHANGED 1 Dec 2026 (arm-angle scale 0.76 and the refit), two
+            % checks that were not robot data:
+            %  - "reached 0.7 deg" exactly -> any value within one encoder
+            %    count (0.68 deg) of the start. The firmware looks at the arm
+            %    every 10 ms (RAMP_INTERVAL_MS) while it falls back at about
+            %    200 deg/s, so which count it prints is the luck of that
+            %    phase: after the 22 mano lag-guard aborts in arduino.log the
+            %    robot printed 0.0 (11 times), 0.7 (7, 15:39:20 among them)
+            %    and -0.7 (4). The twin prints 0.0 (x2), 0.0 (x2.2), 0.7 (x2.5).
+            %  - "stalls below the 40 deg elbow latch" -> below the highest
+            %    angle the log allows: the guard fired 3 s (whole seconds)
+            %    after the start, so the arm last moved 1 deg within 0.5-2.5 s
+            %    (data/past_tests, last_progress_window_s), when the 30 deg/s
+            %    ramp target was at most 75 deg. The x2 arm now stalls at
+            %    41.9 firmware deg, just past the latch (it was below it with
+            %    the fit of 28 Nov), so its elbow starts to bend before the
+            %    abort; the log cannot show where the real arm stalled or
+            %    whether its elbow moved.
+            % NOT ROBOT DATA EITHER (said 1 Dec 2026, check unchanged): the
+            % abort-time check below, 3.158 +- 0.2 s after the start, is the
+            % old placeholder-arm twin's own value (results/
+            % arm_margin_sweep_dc737298.csv, mass factor 2). The robot's log
+            % says 3 s, in whole seconds (+-1 s).
             pp = plant_params(tc.P);                   % the climb gearbox of dc737298
             pp.right.upperMass_kg = 2 * pp.right.upperMass_kg;
             pp.right.foreMass_kg  = 2 * pp.right.foreMass_kg;
@@ -159,19 +186,32 @@ classdef TwinScenarioTest < matlab.unittest.TestCase
             armTxt = L.text(k + 1:end);
             armTxt = armTxt(~contains(armTxt, "climb", 'IgnoreCase', true) & ~contains(armTxt, ["TOP limit", "BOTTOM limit"]));
             tc.assertGreaterThanOrEqual(numel(armTxt), 4, 'the arm did not finish going back');
-            tc.verifyEqual(armTxt(1:4), ["> Right -> 0.0 deg at up to 5%"; ...
-                "Right arm move stopped - going back to the start"; ...
-                "> Right reached 0.7 deg (holding)"; "Right arm back at the start"]);
+            tc.verifyEqual(armTxt([1 2 4]), ["> Right -> 0.0 deg at up to 5%"; ...
+                "Right arm move stopped - going back to the start"; "Right arm back at the start"]);
+            tc.verifyTrue(ismember(armTxt(3), "> Right reached " + ["-0.7", "0.0", "0.7"] + " deg (holding)"), ...
+                "back within one encoder count of the start, as the robot (0.7 deg at 15:39:20): " + armTxt(3));
             ts = out.ts;
-            tc.verifyLessThan(max(ts.armAngle_deg), double(tc.P.MANO_ELBOW_FROM_DEG), ...
-                'It must stall below the 40 deg elbow latch.');
+            lastMove_s = 2.5;                          % data/past_tests: run 101 last moved 1 deg within 0.5-2.5 s
+            tc.verifyLessThan(max(ts.armAngle_deg), lastMove_s * double(tc.P.MANO_ARM_UP_DEG_S), ...
+                'It must stall where the log allows: the ramp target at 2.5 s.');
+            if max(ts.armAngle_deg) >= double(tc.P.MANO_ELBOW_FROM_DEG)   % past the latch: the elbow started (1902)
+                tc.verifyGreaterThan(max(ts.elbowWrite_deg), double(tc.P.MANO_ELBOW_FROM_DEG));
+            end
+            tc.verifyEqual(ts.d26_us(end), 956, 'the abort puts the elbow back at rest');
             up = ts.sidePhase == AlzonaFirmware.S_ARM_UP;
             tc.verifyEqual(max(abs(ts.armDuty_pct(up))), double(tc.P.MANO_HOLD_MAX), ...
                 'It stalls AT the 35 % cap.');
-            % the nominal arm stays under the cap
+            % the nominal arm finishes: no guard fires, and it touches the cap
+            % only briefly. CHANGED 1 Dec 2026: until then "it stays under the
+            % cap" (the 28 Nov fit peaked at 34 %). The fit of 1 Dec (arm-angle
+            % scale 0.76) gives g + c = 35 % = the cap: the nominal arm rides
+            % the cap for ~0.3 s as it passes level and still finishes.
             ts = tc.nom.ts;
             up = ts.sidePhase == AlzonaFirmware.S_ARM_UP;
-            tc.verifyLessThan(max(abs(ts.armDuty_pct(up))), double(tc.P.MANO_HOLD_MAX));
+            tc.verifyLessThanOrEqual(max(abs(ts.armDuty_pct(up))), double(tc.P.MANO_HOLD_MAX));
+            tc.verifyLessThan(nnz(up & abs(ts.armDuty_pct) >= double(tc.P.MANO_HOLD_MAX)) * median(diff(ts.t_s)), 1.0, ...
+                'the nominal arm rides the cap for less than 1 s');
+            tc.verifyFalse(any(contains(tc.nom.log.text, "angle move stopped")), 'no guard fires in the nominal mano');
         end
 
         function elbowAndWristSequence(tc)
@@ -199,11 +239,12 @@ classdef TwinScenarioTest < matlab.unittest.TestCase
             atTop = ts.sidePhase == AlzonaFirmware.S_TOP_PAUSE;
             S = tc.nom.plant.P.servo;
             iEnd = find(atTop, 1, 'last');
-            tc.verifyEqual(ts.d26_deg(iEnd), AlzonaPlant.servoUsToDeg(1781, S), 'AbsTol', 1);
-            tc.verifyEqual(ts.d8_deg(iEnd), AlzonaPlant.servoUsToDeg(2090, S), 'AbsTol', 1);
+            % (each servo on its own pulse scale: D26 180-deg hobby, D8 REV 270-deg)
+            tc.verifyEqual(ts.d26_deg(iEnd), AlzonaPlant.servoUsToDeg(1781, S, 'd26'), 'AbsTol', 1);
+            tc.verifyEqual(ts.d8_deg(iEnd), AlzonaPlant.servoUsToDeg(2090, S, 'd8'), 'AbsTol', 1);
             % and back at rest at the end
-            tc.verifyEqual(ts.d26_deg(end), AlzonaPlant.servoUsToDeg(956, S), 'AbsTol', 0.5);
-            tc.verifyEqual(ts.d8_deg(end), AlzonaPlant.servoUsToDeg(1472, S), 'AbsTol', 0.5);
+            tc.verifyEqual(ts.d26_deg(end), AlzonaPlant.servoUsToDeg(956, S, 'd26'), 'AbsTol', 0.5);
+            tc.verifyEqual(ts.d8_deg(end), AlzonaPlant.servoUsToDeg(1472, S, 'd8'), 'AbsTol', 0.5);
         end
 
         function climbReachesTopThenBottom(tc)
@@ -540,6 +581,48 @@ classdef TwinScenarioTest < matlab.unittest.TestCase
             other = plant_params("2282fbf3");
             tc.verifyWarning(@() run_twin(struct('duration_s', 0.01, 'fwParams', tc.P, ...
                 'plantParams', other, 'commands', {cell(0, 2)})), 'run_twin:climbGear');
+        end
+
+        function climbNotConnectedManoLikeOn1Dec(tc)
+            % NEW 1 Dec 2026. Scenario "climbUnplugged" (run_twin option
+            % climbConnected = false): the team left the climb (the head bow)
+            % NOT CONNECTED on purpose for the 30 Nov video and the 1 Dec
+            % manos. Its motor gets no current and its encoder sends no
+            % counts, so the head stays still; the firmware still runs its
+            % climb logic. The robot's log of 1 Dec (alzona-final/static/
+            % arduino.log, whole seconds) has, in every mano: "! Climb angle
+            % move stopped: no encoder count at all" +2 s after the start and
+            % "! BOTTOM limit switch (D14) is pressed - cannot go down further"
+            % +5 s (e.g. 10:49:14 -> 10:49:16 and 10:49:19). The default
+            % firmware 2282fbf3, "mano" at 1 s, 8 s.
+            out = run_twin(struct('duration_s', 8, 'scenario', "climbUnplugged"));
+            ts = out.ts;  L = out.log(out.log.t_s > 0.1, :);
+            tc.verifyEqual(out.opts.label, "climbUnplugged");
+            tc.verifyFalse(out.info.climbConnected);
+            tc.verifyFalse(out.plantParams.climb.connected);
+            tc.verifyTrue(plant_params().climb.connected, 'connected is the default');
+            % the plant: no climb current, no motion, no counts, BOTTOM pressed
+            tc.verifyEqual(max(abs(ts.climbCurrent_A)), 0, 'no current reaches an unplugged motor');
+            tc.verifyEqual(max(abs(ts.climbAngle_deg - ts.climbAngle_deg(1))), 0, 'AbsTol', 1e-9, ...
+                'the head stays still');
+            tc.verifyEqual(unique(ts.climbEncPlant), 0);
+            tc.verifyEqual(unique(ts.climbEncSeen), 0);
+            tc.verifyTrue(all(ts.bottomPressed));
+            % ... while the firmware drives the climb as written (5 % at the start, line 827)
+            up = ts.manoClimb == AlzonaFirmware.MC_UP;
+            tc.verifyLessThan(min(ts.climbDuty_pct(up)), 0, 'the firmware still sends the climb up');
+            % the log's lines and times (+2 s and +5 s, whole seconds on the robot)
+            k = find(startsWith(L.text, "! Climb angle move stopped: no encoder count at all"), 1);
+            tc.assertNotEmpty(k, 'no "no encoder count at all"');
+            tc.verifyEqual(L.t_s(k) - 1, 2.0, 'AbsTol', 0.05);
+            tc.verifyEqual(L.text(k + 1), "! MANO: the climb stopped before the TOP switch - down in 3 s");
+            b = find(startsWith(L.text, "! BOTTOM limit switch (D14) is pressed - cannot go down further"), 1);
+            tc.assertNotEmpty(b, 'the way down was not refused');
+            tc.verifyEqual(L.t_s(b) - L.t_s(k), 3.0, 'AbsTol', 0.05);
+            tc.verifyEqual(out.fw.manoClimb, AlzonaFirmware.MC_IDLE, 'the mano''s climb part ends at BOTTOM');
+            % the arm goes on with its mano as with the climb connected
+            tc.verifyNotEqual(out.fw.rightSide.phase, AlzonaFirmware.S_IDLE, 'the arm is still in its mano');
+            tc.verifyGreaterThan(max(ts.armAngle_deg), 100);
         end
 
         function deadClimbEncoderAbortsTheBowLikeOn27Nov(tc)

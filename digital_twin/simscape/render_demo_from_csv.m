@@ -7,6 +7,10 @@ function R = render_demo_from_csv(opts)
 %     opts.frames   draw only the first N video frames (quick test)
 %     opts.outDir   folder for the files (default: digital_twin/results)
 %     opts.P        the model numbers to use (default: sm_params())
+%   The captions say whether the CSV's demo bowed the head (it did if its
+%   climb ever left BOTTOM). Without a bow they say "no head bow: climb not
+%   connected (team, on purpose)", as the robot was for the 30 Nov video and
+%   the 1 Dec 2026 manos.
 %
 %   Run it with:
 %     matlab -batch "addpath('<digital_twin>/simscape'); render_demo_from_csv"
@@ -21,7 +25,8 @@ function R = render_demo_from_csv(opts)
 %
 %   WRITES (in results/)
 %     simscape_rest.png           t = 0, the power-on pose (whole robot)
-%     simscape_arm120_elbow.png   at the "still" time of sm_demo_numbers (8.5 s)
+%     simscape_arm120_elbow.png   at the "still" time of sm_demo_numbers (8.5 s); the
+%                                 name is from 28 Nov: 120 firmware deg = ~91 real deg
 %     alzona_look_front.png       the same moment, seen straight from the front
 %     simscape_mano_demo.mp4      the whole demo, 25 frames/s, two views side
 %                                 by side (front-right and the right side),
@@ -40,25 +45,25 @@ outDir = resDir;
 if isfield(opts, 'outDir'), outDir = opts.outDir; end
 if isfield(opts, 'P'), P = opts.P; else, P = sm_params(); end
 geo = sm_geometry(P);
-cp = sm_demo_numbers(P);
-
 % the saved simulation: one column per signal, one row every 10 ms
 Y = table2struct(readtable(fullfile(resDir, 'simscape_mano_demo.csv')), 'ToScalar', true);
+cp = sm_demo_numbers(P);
+cp.bow = any(Y.bottomPressed < 0.5);                          % did the simulated demo bow the head?
 fprintf('render_demo_from_csv: %d samples, t = %.2f ... %.2f s\n', numel(Y.t_s), Y.t_s(1), Y.t_s(end));
 
 %% stills (same moments as make_alzona_sm_visuals), whole robot, 840 x 1000
 q0 = poseAt(Y, 1, P);
 h = stillFigure(geo, q0);
-caption(h.fig, Y, 1, 'at rest (power-on pose)');
+caption(h.fig, Y, 1, 'at rest (power-on pose)', cp);
 R.stills{1} = saveStill(h, fullfile(outDir, 'simscape_rest.png'));
 [~, kUp] = min(abs(Y.t_s - cp.tStill));
 qUp = poseAt(Y, kUp, P);
 h = stillFigure(geo, qUp);
-caption(h.fig, Y, kUp, 'mano: arm up, elbow bent, wrist turned, head bowed');
+caption(h.fig, Y, kUp, demoPoseText(cp), cp);
 R.stills{2} = saveStill(h, fullfile(outDir, 'simscape_arm120_elbow.png'));
 h = stillFigure(geo, qUp);
 h.setView(90, 4);                          % straight from the front
-caption(h.fig, Y, kUp, 'front view of the mano pose');
+caption(h.fig, Y, kUp, 'front view of the mano pose', cp);
 R.stills{3} = saveStill(h, fullfile(outDir, 'alzona_look_front.png'));
 fprintf('  stills:\n%s', sprintf('    %s\n', R.stills{:}));
 R.stlUsed = h.look.stlUsed;
@@ -84,7 +89,7 @@ if opts.video
         'EdgeColor', 'none', 'FontSize', 10, 'Color', [0.35 0.35 0.35]);
     annotation(fig, 'textbox', [0.52 0.84 0.4 0.05], 'String', 'right side view', ...
         'EdgeColor', 'none', 'FontSize', 10, 'Color', [0.35 0.35 0.35]);
-    txt = caption(fig, Y, 1, '');
+    txt = caption(fig, Y, 1, '', cp, 9);
     vw = VideoWriter(f3, 'MPEG-4');
     vw.FrameRate = 25;
     vw.Quality = 90;
@@ -102,7 +107,7 @@ if opts.video
         q = poseAt(Y, k, P);
         render_alzona_sm(geo, q, h1);      % move the robot: one matrix per body, per view
         render_alzona_sm(geo, q, h2);
-        set(txt, 'String', captionText(Y, k, ''));
+        set(txt, 'String', captionText(Y, k, '', cp));
         tMove(i) = toc(wall);
         drawnow;
         fr = getframe(fig);
@@ -146,7 +151,7 @@ end
 function q = poseAt(Y, k, P)
 % Joint angles (deg) of sample k, from the Simscape outputs.
 % (the same rule as poseAt in make_alzona_sm_visuals.m)
-q.shoulder = Y.shoulder_deg(k);
+q.shoulder = P.right.armAngleScale * Y.shoulder_deg(k);   % the REAL arm angle (shoulder_deg = gearbox output = firmware degrees; plant_params armAngleScale, 1 Dec 2026)
 q.elbow = Y.elbowJoint_deg(k);
 q.wrist = P.sm.wristSign * (Y.servo_d8_deg(k) - P.smx.servoInit_deg(2));
 q.d27 = P.sm.d27Sign * (Y.servo_d27_deg(k) - P.smx.servoInit_deg(3)) + P.right.elbowPlane_deg;
@@ -154,18 +159,39 @@ q.bow = Y.bow_deg(k);
 q.climb = Y.climb_deg(k);
 end
 
-function t = caption(fig, Y, k, extra)
-% (the same captions as make_alzona_sm_visuals.m)
-annotation(fig, 'textbox', [0.02 0.90 0.96 0.08], 'String', ...
-    'ALZONA digital twin - Simscape Multibody 3D plant (alzona\_arm\_sm), scripted mano with a demo controller', ...
-    'EdgeColor', 'none', 'FontSize', 12, 'Color', [0.1 0.1 0.1]);
-t = annotation(fig, 'textbox', [0.02 0.02 0.96 0.12], 'String', captionText(Y, k, extra), ...
+function t = caption(fig, Y, k, extra, cp, fs)
+% (the same captions as make_alzona_sm_visuals.m). fs = the top lines' font
+% size (11; the two-view video uses 9 so its lines stay above the view
+% labels: 1 Dec 2026, they were printed over the left label)
+if nargin < 6, fs = 11; end
+annotation(fig, 'textbox', [0.02 0.895 0.96 0.10], 'String', ...
+    [{'ALZONA digital twin - Simscape Multibody 3D plant (alzona\_arm\_sm), scripted mano with a demo controller'}, ...
+    demoSettingText(cp)], 'EdgeColor', 'none', 'FontSize', fs, 'Color', [0.1 0.1 0.1]);
+t = annotation(fig, 'textbox', [0.02 0.02 0.96 0.12], 'String', captionText(Y, k, extra, cp), ...
     'EdgeColor', 'none', 'FontSize', 11, 'FontName', 'Consolas', 'Color', [0.2 0.2 0.2]);
 end
 
-function s = captionText(Y, k, extra)
-s = sprintf(['t = %5.2f s   shoulder %6.1f deg   elbow bend %7.1f deg   wrist servo %6.1f deg\n' ...
+function s = demoSettingText(cp)
+% The setting lines of every caption (the same in make_alzona_sm_visuals.m
+% and render_demo_from_csv.m), a cell: one or two lines.
+s = {sprintf(['demo controller (not the firmware): arm target %.0f firmware deg (2282fbf3 line 336) = %.0f real deg ' ...
+    '(armAngleScale %.2f, ESTIMATE, 1 Dec 2026)'], cp.top_deg, cp.armScale * cp.top_deg, cp.armScale)};
+if ~cp.bow
+    s{end + 1} = 'no head bow: climb not connected (team, on purpose), as for the 30 Nov video and the 1 Dec 2026 manos';
+end
+end
+
+function s = demoPoseText(cp)
+if cp.bow
+    s = 'mano: arm up, elbow bent, wrist turned, head bowed';
+else
+    s = 'mano: arm up, elbow bent, wrist turned, hand at the visor';
+end
+end
+
+function s = captionText(Y, k, extra, cp)
+s = sprintf(['t = %5.2f s   shoulder %6.1f deg (firmware) = %5.1f deg real   elbow bend %6.1f deg   wrist servo %6.1f deg\n' ...
              'climb shaft %7.1f deg   head bow %4.2f deg   TOP %d  BOTTOM %d   %s'], ...
-    Y.t_s(k), Y.shoulder_deg(k), Y.elbowJoint_deg(k), Y.servo_d8_deg(k), ...
+    Y.t_s(k), Y.shoulder_deg(k), cp.armScale * Y.shoulder_deg(k), Y.elbowJoint_deg(k), Y.servo_d8_deg(k), ...
     Y.climb_deg(k), Y.bow_deg(k), round(Y.topPressed(k)), round(Y.bottomPressed(k)), extra);
 end

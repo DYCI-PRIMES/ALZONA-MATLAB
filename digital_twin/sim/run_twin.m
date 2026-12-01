@@ -47,12 +47,34 @@ function out = run_twin(opts)
 %                                     from power-on (reads 0, like 27 Nov);
 %                                     a number = dead from that time (s) on
 %                                     (frozen at the count it had then)
+%     climbConnected    true          false = the climb (head bow) is NOT
+%                                     CONNECTED: neither its motor nor its
+%                                     encoder is plugged in, as the team left
+%                                     it ON PURPOSE for the mano video of
+%                                     30 Nov 2026 and the manos of 1 Dec 2026
+%                                     (not a robot fault). The firmware still
+%                                     runs its climb logic; the plant's climb
+%                                     gets no motor current (no torque: the
+%                                     head stays still on its bottom stop) and
+%                                     reads 0 counts (plant_params
+%                                     climb.connected = false, set on a copy of
+%                                     plantParams). So the firmware prints
+%                                     "! Climb angle move stopped: no encoder
+%                                     count at all" 2 s after the start and
+%                                     "! BOTTOM limit switch (D14) is pressed"
+%                                     when the mano sends the climb down, as in
+%                                     the robot's log of 1 Dec 2026.
 %     scenario          ""            a ready-made robot condition (it sets the
 %                                     options below unless you gave them yourself):
 %                                       "nominal"       nothing wrong
 %                                       "climbBlocked"  the climb locked from power-on
 %                                                       (adds a plantEvents entry)
-%                                       "encoderDead"   encoderDead = true (27 Nov)
+%                                       "encoderDead"   encoderDead = true (the 14
+%                                                       bows of 27 Nov: the head moved,
+%                                                       the climb count stayed 0)
+%                                       "climbUnplugged" climbConnected = false (the
+%                                                       climb not connected, on purpose:
+%                                                       30 Nov video, 1 Dec manos)
 %                                     label = the scenario's name unless given
 %     plantEvents       {}            N x 2 cell: {time_s, @(plant) ...; ...} things
 %                                     that happen to the robot, e.g.
@@ -66,7 +88,11 @@ function out = run_twin(opts)
 %                       the plant AT t (what the sensors read in that pass)
 %                       and the firmware AFTER its pass at t (what it sends).
 %       t_s               time, s
-%       armAngle_deg      real shoulder angle (plant), 0 = hanging, + = up
+%       armAngle_deg      shoulder angle at the gearbox OUTPUT (plant), 0 = hanging,
+%                         + = up: the firmware's degrees, without its whole counts
+%       armReal_deg       the REAL arm angle = P.right.armAngleScale x armAngle_deg
+%                         (plant_params, since 1 Dec 2026: 0.76, ESTIMATE; before,
+%                         the two were the same)
 %       armMeasured_deg   the firmware's motorAngle(rightMotor) (whole counts)
 %       armTarget_deg     the firmware's posTarget for the arm (NaN = not in angle mode)
 %       armDuty_pct       what the right BTS7960 gets, -100..100 %
@@ -85,10 +111,12 @@ function out = run_twin(opts)
 %       climbEncPlant     the climb encoder count the plant makes (raw, before
 %                         the firmware's invert flag)
 %       climbEncSeen      the count the firmware READ (= climbEncPlant unless
-%                         encoderDead)
+%                         encoderDead; both 0 when climbConnected = false)
 %       d26_us, d8_us, d27_us       servo pulses, microseconds (NaN = no pulses)
 %       d26_deg, d8_deg, d27_deg    real servo angles (plant), servo degrees,
-%                                   0 = 1500 us (SRS: 270 deg over 500-2500 us)
+%                                   0 = the servo's centre pulse (D8, D27: 1500 us,
+%                                   REV 270 deg over 500-2500 us; D26 since 1 Dec
+%                                   2026: 1472 us, 180 deg over 544-2400 us)
 %       d26Cmd_deg, d8Cmd_deg       the angle each pulse ASKS for, same scale
 %       elbowWrite_deg, wristWrite_deg  the firmware's write() value (0-180)
 %       sidePhase         rightSide.phase (S_IDLE=0 ... S_CLIMB_WAIT=11)
@@ -109,6 +137,8 @@ function out = run_twin(opts)
 %     out = run_twin(struct('commands', {{1, "mano"; 9, "stop"}}, 'duration_s', 20));
 %     out = run_twin(struct('scenario', "encoderDead", 'commands', {{1, "climb"}}, 'duration_s', 12));
 %                                                         % a bow with the dead encoder of 27 Nov
+%     out = run_twin(struct('climbConnected', false));     % a mano as on 30 Nov / 1 Dec 2026:
+%                                                         % the climb not connected (team, on purpose)
 %     plot_twin(out);
 %
 %   See also AlzonaFirmware, AlzonaPlant, plot_twin, real_mano_timeline.
@@ -116,6 +146,7 @@ function out = run_twin(opts)
 if nargin < 1, opts = struct(); end
 o = mergeOptions(opts);
 addTwinPaths();
+
 
 % ---- build the two halves of the twin
 fwOpts = struct('fixClimbOverflow', o.fixClimbOverflow, 'P', o.fwParams, 'fwVersion', o.fwVersion);
@@ -131,11 +162,16 @@ if isempty(o.plantParams)
 else
     pp = o.plantParams;
 end
+if ~o.climbConnected
+    pp.climb.connected = false;            % the climb motor and encoder not plugged in (1 Dec 2026)
+end
 gear = climbGearCheck(pp, fw);
 if ~gear.same
     warning('run_twin:climbGear', '%s', gear.text);
 end
 plant = AlzonaPlant(pp);
+ksArm = 1;                                 % real arm deg per gearbox-output deg (plant_params, 1 Dec 2026)
+if isfield(pp.right, 'armAngleScale'), ksArm = pp.right.armAngleScale; end
 % the climb encoder: dead from this pass on (Inf = never)
 if islogical(o.encoderDead) && o.encoderDead
     deadFrom = 0;
@@ -164,7 +200,7 @@ names = {'t_s', 'armAngle_deg', 'armMeasured_deg', 'armTarget_deg', 'armDuty_pct
     'climbTarget_deg', 'climbDuty_pct', 'climbHoldI_pct', 'climbCurrent_A', 'topPressed', 'bottomPressed', ...
     'd26_us', 'd8_us', 'd27_us', 'd26_deg', 'd8_deg', 'd27_deg', 'd26Cmd_deg', 'd8Cmd_deg', ...
     'elbowWrite_deg', 'wristWrite_deg', 'sidePhase', 'manoClimb', 'climbRunDir', ...
-    'manoRamping', 'armPhase', 'climbEncPlant', 'climbEncSeen'};
+    'manoRamping', 'armPhase', 'climbEncPlant', 'climbEncSeen', 'armReal_deg'};
 X = NaN(nRec, numel(names));               % one column per name, filled below
 col = cell2struct(num2cell(1:numel(names)), names, 2);
 R = AlzonaFirmware.RIGHT;  C = AlzonaFirmware.CLIMB;
@@ -191,6 +227,7 @@ for t = 0:nPass - 1
         pr = plant.Right;  pc = plant.Climb;  sv = plant.Servo;
         X(k, col.t_s)               = t / 1000;
         X(k, col.armAngle_deg)      = pr.theta * 180 / pi;
+        X(k, col.armReal_deg)       = ksArm * pr.theta * 180 / pi;
         X(k, col.armMeasured_deg)   = fw.motorAngle(R);
         if mr.posMode, X(k, col.armTarget_deg) = mr.posTarget; end
         X(k, col.armDuty_pct)       = act.dutyRight;
@@ -234,8 +271,8 @@ ts.bottomPressed = logical(ts.bottomPressed);
 ts.manoRamping   = logical(ts.manoRamping);
 % the angle each pulse ASKS for (the plant's own pulse -> angle rule)
 S = plant.P.servo;
-ts.d26Cmd_deg = AlzonaPlant.servoUsToDeg(ts.d26_us, S);
-ts.d8Cmd_deg  = AlzonaPlant.servoUsToDeg(ts.d8_us, S);
+ts.d26Cmd_deg = AlzonaPlant.servoUsToDeg(ts.d26_us, S, 'd26');
+ts.d8Cmd_deg  = AlzonaPlant.servoUsToDeg(ts.d8_us, S, 'd8');
 out.ts = ts;
 
 L = fw.logTable();
@@ -250,7 +287,7 @@ o.fwParams = [];                           % do not carry the big constants stru
 out.opts = o;
 out.info = struct('wall_s', wall, 'passes', nPass, 'fwSha256', fw.P.sha256, ...
     'fwId', fw.fwId, 'hasBow', fw.hasBow, 'liveIno', live, 'climbGear', gear, ...
-    'encoderDeadFrom_s', deadFrom / 1000, ...
+    'encoderDeadFrom_s', deadFrom / 1000, 'climbConnected', logical(o.climbConnected), ...
     'inoFile', fw.P.file, 'manoTarget_deg', double(fw.P.MANO_TARGET_DEG), ...
     'twinNotes', {{fw.notes.text}}, 'matlab', version, ...
     'created', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
@@ -266,7 +303,8 @@ function o = mergeOptions(given)
 o = struct('duration_s', 50, 'commands', {{1.0, "mano"}}, 'fixClimbOverflow', false, ...
     'fwVersion', "", 'fwClass', "AlzonaFirmware", ...
     'plantParams', [], 'plantEvents', {cell(0, 2)}, 'recordEvery_ms', 1, ...
-    'fwParams', [], 'label', "nominal", 'encoderDead', false, 'scenario', "");
+    'fwParams', [], 'label', "nominal", 'encoderDead', false, 'scenario', "", ...
+    'climbConnected', true);
 f = fieldnames(given);
 for i = 1:numel(f)
     if ~isfield(o, f{i})
@@ -299,9 +337,15 @@ switch o.scenario
         o.plantEvents = [{0, @(p) p.setLocked("climb", true)}; o.plantEvents];
     case "encoderDead"
         if ~isfield(given, 'encoderDead'), o.encoderDead = true; end
+    case "climbUnplugged"
+        if ~isfield(given, 'climbConnected'), o.climbConnected = false; end
     otherwise
-        error('run_twin:scenario', 'Unknown scenario "%s". Known: nominal, climbBlocked, encoderDead.', o.scenario);
+        error('run_twin:scenario', 'Unknown scenario "%s". Known: nominal, climbBlocked, encoderDead, climbUnplugged.', o.scenario);
 end
+if ~(isscalar(o.climbConnected) && (islogical(o.climbConnected) || isnumeric(o.climbConnected)))
+    error('run_twin:climbConnected', 'climbConnected must be true or false.');
+end
+o.climbConnected = logical(o.climbConnected);
 if strlength(o.scenario) > 0 && ~isfield(given, 'label'), o.label = o.scenario; end
 d = o.encoderDead;
 if ~(isscalar(d) && (islogical(d) || (isnumeric(d) && isfinite(d) && d >= 0)))

@@ -31,6 +31,8 @@ function F = fit_arm(opts)
 %   - direct serial trace 25 Nov 14:25 (evidence/direct_traces, 1143d126,
 %     elbow at rest = straight), static force balances; each angle may be
 %     off by one encoder count (0.68 deg):
+%     (a = the REAL arm angle = armAngleScale x the printed firmware angle,
+%     plant_params, since 1 Dec 2026; the printed angles are below)
 %       H1  held at 49.6 deg with exactly 9 % for 4.3 s:        |g sin a - 9 s| <= f
 %       H5  from that hold, at 4 % the arm fell:                g sin a - 4 s >= f
 %       H3a stopped at 24.5 deg with -2 % (gravity + push down): g sin a + 2 s <= f
@@ -38,7 +40,8 @@ function F = fit_arm(opts)
 %       H2  stood at 0.0 deg with -4 % (hold, error 0):        4 s - g sin(0.7) <= f
 %   - secondary runs (elbow moving in the rise, or not straight at rest:
 %     the plant's elbow geometry is an ESTIMATE): counted afterwards, they
-%     do not set the fit.
+%     do not set the fit, and since 1 Dec 2026 they do not choose phi either
+%     (stage 3 below: the primary runs choose, ties go to the ESTIMATE 0.234).
 %   EXCLUDED: G (37 runs, the arm did not move: hardware), D 80-86 (forearm
 %   collision), F2 75-79 (encoder angles off by ~100 deg), F1 74 and E 101
 %   (cause not established; 101 is shown on the full twin).
@@ -128,7 +131,8 @@ for r = find(prim).'
     end
     ex1(:, :, r) = direct | brk;
 end
-[H1, Hnames] = staticHolds(par.g_pct, par.f_pct, par.s);
+KS = 1;  if isfield(P.right, 'armAngleScale'), KS = P.right.armAngleScale; end   % real arm deg per firmware deg (1 Dec 2026)
+[H1, Hnames] = staticHolds(par.g_pct, par.f_pct, par.s, KS);
 H1 = reshape(all(H1, 2), n3, ns);
 bands = 0:0.02:0.10;
 inB1 = abs(sv - 1) <= max(bands) + 1e-9;
@@ -157,7 +161,7 @@ for k = primConds
     end
     fprintf('stage 2: condition %d: %.0f s so far\n', k, toc);
 end
-H2 = staticHolds(par2.g_pct, par2.f_pct, par2.s);
+H2 = staticHolds(par2.g_pct, par2.f_pct, par2.s, KS);
 H2 = reshape(all(H2, 2), numel(cand), ns2);
 nFeas = zeros(size(bands));
 for b = 1:numel(bands)
@@ -200,7 +204,7 @@ fgW = G3(cand(feasW));  ffW = F3(cand(feasW));  fcW = C3(cand(feasW));
 nearMiss = nPrimEx == nnz(prim) - 1 & hOk;
 bound = zeros(nRun, 1);
 for r = find(prim).', bound(r) = nnz(nearMiss & ~exB(:, r)); end
-Hb = reshape(staticHolds(par2.g_pct, par2.f_pct, par2.s), numel(cand), ns2, []);
+Hb = reshape(staticHolds(par2.g_pct, par2.f_pct, par2.s, KS), numel(cand), ns2, []);
 hNear = zeros(numel(Hnames), 1);
 allPrim = nPrimEx == nnz(prim);
 for h = 1:numel(Hnames)
@@ -231,10 +235,17 @@ for k = unique(condOf).'
         end
     end
 end
-% the forearm share phi: the one that explains the most runs (primary +
-% secondary), ties to the ESTIMATE 0.234. It rests on the plant's elbow
-% geometry (bend sign, straight pulse, bend plane), which is an ESTIMATE.
-tot = sum(okPhi, 1);
+% the forearm share phi: the one that explains the most PRIMARY runs, ties
+% to the ESTIMATE 0.234. It rests on the plant's elbow geometry (bend sign,
+% straight pulse, bend plane), which is an ESTIMATE. CHANGED 1 Dec 2026:
+% until then the secondary runs were counted too (primary + secondary). On
+% 28 Nov both rules gave 0.234 (primary 21 21 21 23 21 20). With
+% armAngleScale 0.76 every phi up to 0.30 explains all 23 primary runs and
+% the old rule would pick 0.05 only because it explains more SECONDARY runs
+% (25 against 21 at 0.234), i.e. ~20 g for the forearm + D8 + hand. The
+% secondary runs are the fit's independent check, so they must not choose a
+% value; they are still counted for every phi in F.secondaryPhi.
+tot = sum(okPhi(prim, :), 1);
 cPhi = find(tot == max(tot));
 [~, j] = min(abs(phiList(cPhi) - PHI));
 jPhi = cPhi(j);
@@ -268,7 +279,8 @@ Vlist = [12, 13];
 plaus = struct();
 for v = 1:numel(Vlist)
     G0 = [min(fg), best(1), max(fg)] / 100 * T100 * Vlist(v) / 12;    % N*m
-    Mt = G0 / P.gravity_mps2;                                          % kg*m
+    ks = 1;  if isfield(P.right, 'armAngleScale'), ks = P.right.armAngleScale; end
+    Mt = G0 / (P.gravity_mps2 * ks);                                   % kg*m (the shaft feels the arm's weight x armAngleScale)
     m2 = PHIfit * Mt / P.right.foreCom_m;
     m1 = ((1 - PHIfit) * Mt - m2 * P.right.upperLength_m) / P.right.upperCom_m;
     plaus(v).V = Vlist(v);  plaus(v).G0_Nm = G0;  plaus(v).M_kgm = Mt;
@@ -347,19 +359,22 @@ txt = strjoin(parts, ', ');
 end
 
 
-function [H, names] = staticHolds(g, f, s)
+function [H, names] = staticHolds(g, f, s, ks)
 % The direct serial trace of 25 Nov 14:25 (shoulder_only, 1143d126, elbow
 % at rest = straight), as static force balances in % of T100. Each angle
 % may be off by one encoder count (0.68 deg); the inequality is taken at
 % the end of that interval that is easiest to meet (so no real case is
-% thrown out by the rounding).
+% thrown out by the rounding). The angles are the PRINTED (encoder) ones;
+% gravity acts at the real arm angle ks x that (ks = armAngleScale,
+% plant_params, 1 Dec 2026; the gravity torque g is at the gearbox output).
+if nargin < 4, ks = 1; end
 a1 = [48.9 50.3];              % "R 49.6 deg 9 %" for 4.3 s (hold, error 0.4 deg < 1 deg: output constant)
-H1 = abs(g * sind(a1(1)) - 9 * s) <= f | abs(g * sind(a1(2)) - 9 * s) <= f | ...
-     (g * sind(a1(1)) - 9 * s) .* (g * sind(a1(2)) - 9 * s) <= 0;
-H5 = g * sind(50.3) - 4 * s >= f;           % at 6.9 s: output 4 %, the arm FELL from that hold
-H3a = g * sind(23.8) + 2 * s <= f;          % 8.4-8.7 s: stopped at 24.5 deg while pushed down at -2 %
-H3b = g * sind(25.2) + 6 * s >= f;          % 9.0-9.3 s: at -6 % it moved again (24.5 -> 16.3 deg)
-H2 = 4 * s - g * sind(0.7) <= f;            % 10.4-11.5 s: at 0.0 deg with -4 % (error 0), it did not move
+H1 = abs(g * sind(ks * a1(1)) - 9 * s) <= f | abs(g * sind(ks * a1(2)) - 9 * s) <= f | ...
+     (g * sind(ks * a1(1)) - 9 * s) .* (g * sind(ks * a1(2)) - 9 * s) <= 0;
+H5 = g * sind(ks * 50.3) - 4 * s >= f;      % at 6.9 s: output 4 %, the arm FELL from that hold
+H3a = g * sind(ks * 23.8) + 2 * s <= f;     % 8.4-8.7 s: stopped at 24.5 deg while pushed down at -2 %
+H3b = g * sind(ks * 25.2) + 6 * s >= f;     % 9.0-9.3 s: at -6 % it moved again (24.5 -> 16.3 deg)
+H2 = 4 * s - g * sind(ks * 0.7) <= f;       % 10.4-11.5 s: at 0.0 deg with -4 % (error 0), it did not move
 H = [H1, H5, H3a, H3b, H2];
 names = ["H1 hold 49.6 deg at 9 %", "H5 falls at 4 %", "H3a stops at 24.5 deg with -2 %", ...
     "H3b moves at -6 %", "H2 stands at 0 deg with -4 %"];
@@ -414,9 +429,10 @@ Z = squeeze(max(score, [], 3)).';
 imagesc(ax, gv, fv, Z);  axis(ax, 'xy');  colormap(ax, parula(nP + 2));  clim(ax, [-1 nP]);
 cb = colorbar(ax);  cb.Label.String = sprintf('stage 1: primary runs explained (of %d); -1 = breaks a direct-trace hold', nP);
 hold(ax, 'on');
-plot(ax, gg, gg * sind(23.8) + 2, 'w--', 'LineWidth', 1.3);
-plot(ax, gg, gg * sind(50.3) - 4, 'w:', 'LineWidth', 1.8);
-plot(ax, gg, abs(gg * sind(49.6) - 9), 'w-.', 'LineWidth', 1.3);
+Pp = plant_params();  ksP = 1;  if isfield(Pp.right, 'armAngleScale'), ksP = Pp.right.armAngleScale; end   % the real arm angle = ksP x the printed one
+plot(ax, gg, gg * sind(ksP * 23.8) + 2, 'w--', 'LineWidth', 1.3);
+plot(ax, gg, gg * sind(ksP * 50.3) - 4, 'w:', 'LineWidth', 1.8);
+plot(ax, gg, abs(gg * sind(ksP * 49.6) - 9), 'w-.', 'LineWidth', 1.3);
 plot(ax, F.feasible.g_pct, F.feasible.f_pct, 'ro', 'MarkerSize', 7, 'LineWidth', 1.5);
 plot(ax, F.best.g_pct, F.best.f_pct, 'rp', 'MarkerSize', 18, 'MarkerFaceColor', 'r');
 xlabel(ax, 'g: arm gravity torque, horizontal, elbow straight (% of T100)');

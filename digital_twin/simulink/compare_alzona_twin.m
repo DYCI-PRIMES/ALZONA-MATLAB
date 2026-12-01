@@ -3,6 +3,27 @@ function S = compare_alzona_twin(which)
 %   S = compare_alzona_twin()               the mano, the bow (27 Nov: dead climb encoder)
 %                                           and a bow with a working encoder
 %   S = compare_alzona_twin(["mano" "bow"]) only these scenarios
+%   S = compare_alzona_twin("manoClimbUnplugged")  a full mano with the CLIMB
+%                                           NOT CONNECTED (sim_alzona_twin /
+%                                           run_twin option climbConnected =
+%                                           false: no climb motor torque, no
+%                                           climb encoder counts), as the team
+%                                           left the robot ON PURPOSE for the
+%                                           mano video of 30 Nov 2026 and the
+%                                           manos of 1 Dec 2026 (not a robot
+%                                           fault). The firmware still runs its
+%                                           climb logic: "no encoder count at
+%                                           all" 2 s after the start, then its
+%                                           way down is refused ("BOTTOM ... is
+%                                           pressed"), as in the robot's log of
+%                                           1 Dec; the head stays still. The 3D
+%                                           mano pictures (make_alzona_twin_visuals)
+%                                           are drawn from it.
+%   (Until 1 Dec 2026 17:42 a run "manoEncoderDead" stood here: the climb
+%   encoder dead but its motor still driven, so the head bowed 8.4 deg at
+%   3.0-6.5 s. It was replaced by "manoClimbUnplugged" when the team said the
+%   climb had not been connected on purpose; its rows are dropped from the
+%   result files below.)
 %
 %   TWO TWINS OF THE SAME ROBOT
 %     joined     simulink/alzona_twin.slx: the Stateflow controller (a copy of
@@ -33,15 +54,25 @@ function S = compare_alzona_twin(which)
 %     alzona_twin_compare_<scenario>.png
 %     alzona_twin_runs.mat             both twins' traces + events (for the pictures)
 
-if nargin < 1, which = ["mano", "bow", "bowEncoderAlive"]; end
+if nargin < 1, which = ["mano", "bow", "bowEncoderAlive", "manoClimbUnplugged"]; end
 which = string(which);
 root = twin_paths();
 resDir = fullfile(root, 'results');
+scen = struct( ...
+    'mano', struct('duration_s', 50, 'commands', {{1.0, "mano"}}, 'encoderDead', false, 'climbConnected', true, ...
+                   'what', 'a full mano (typed at 1 s), climb encoder working'), ...
+    'bow', struct('duration_s', 12, 'commands', {{1.0, "climb"}}, 'encoderDead', true, 'climbConnected', true, ...
+                  'what', 'a bow (the Climb button, typed at 1 s) with the climb encoder dead from power-on, as in all 14 bows of 27 Nov'), ...
+    'bowEncoderAlive', struct('duration_s', 30, 'commands', {{1.0, "climb"}}, 'encoderDead', false, 'climbConnected', true, ...
+                  'what', 'the same bow with a working climb encoder'), ...
+    'manoClimbUnplugged', struct('duration_s', 50, 'commands', {{1.0, "mano"}}, 'encoderDead', false, 'climbConnected', false, ...
+                  'what', 'a full mano with the climb NOT CONNECTED (team, on purpose, as for the 30 Nov video and the 1 Dec 2026 manos): no climb motor torque, no climb encoder counts. The firmware still runs its climb logic ("no encoder count at all" at +2 s, the way down refused at +5 s: BOTTOM pressed); the head stays still'));
 if isequal(which, "replot")                          % only redraw the pictures from the .mat
     S = load(fullfile(resDir, 'alzona_twin_runs.mat'));
     for s = string(fieldnames(S)).'
         r = S.(s);
-        plotCompare(r.runTwin, r.joined, r.events, s, struct('what', r.what), ...
+        wh = r.what;  if isfield(scen, s), wh = scen.(s).what; end   % the current description (1 Dec 2026)
+        plotCompare(r.runTwin, r.joined, r.events, s, struct('what', wh), ...
             fullfile(resDir, "alzona_twin_compare_" + s + ".png"));
     end
     return
@@ -49,24 +80,20 @@ end
 P = fw_params("2282fbf3");
 pp = sm_params();
 
-scen = struct( ...
-    'mano', struct('duration_s', 50, 'commands', {{1.0, "mano"}}, 'encoderDead', false, ...
-                   'what', 'a full mano (typed at 1 s), climb encoder working'), ...
-    'bow', struct('duration_s', 12, 'commands', {{1.0, "climb"}}, 'encoderDead', true, ...
-                  'what', 'a bow (the Climb button, typed at 1 s) with the climb encoder dead from power-on, as in all 14 bows of 27 Nov'), ...
-    'bowEncoderAlive', struct('duration_s', 30, 'commands', {{1.0, "climb"}}, 'encoderDead', false, ...
-                  'what', 'the same bow with a working climb encoder'));
-
 matFile = fullfile(resDir, 'alzona_twin_runs.mat');
 if isfile(matFile), RUNS = load(matFile); else, RUNS = struct(); end
 evRows = table();  trRows = table();  sumRows = table();
 evFile = fullfile(resDir, 'alzona_twin_compare_events.csv');
 trFile = fullfile(resDir, 'alzona_twin_compare_traces.csv');
 smFile = fullfile(resDir, 'alzona_twin_summary.csv');
-for f = {evFile, trFile, smFile}                     % keep other scenarios' rows
+known = string(fieldnames(scen));
+for r = setdiff(string(fieldnames(RUNS)), known).'   % a retired run (e.g. manoEncoderDead, until 1 Dec 2026)
+    RUNS = rmfield(RUNS, r);
+end
+for f = {evFile, trFile, smFile}                     % keep other scenarios' rows (only the known ones)
     if isfile(f{1})
         T0 = readtable(f{1}, 'TextType', 'string');
-        T0 = T0(~ismember(T0.scenario, which), :);
+        T0 = T0(~ismember(T0.scenario, which) & ismember(T0.scenario, known), :);
         switch f{1}
             case evFile, evRows = T0;
             case trFile, trRows = T0;
@@ -80,11 +107,11 @@ for s = which
     fprintf('\n=== %s: %s\n', s, sc.what);
     % ---- the joined Simulink model
     J = sim_alzona_twin(struct('duration_s', sc.duration_s, 'commands', {sc.commands}, ...
-        'encoderDead', sc.encoderDead, 'label', s));
+        'encoderDead', sc.encoderDead, 'climbConnected', sc.climbConnected, 'label', s));
     fprintf('  joined model: %.0f s of robot time in %.1f s wall\n', sc.duration_s, J.wall_s);
     % ---- run_twin with the same numbers
     o = struct('duration_s', sc.duration_s, 'commands', {sc.commands}, 'plantParams', pp, ...
-        'fwParams', P, 'encoderDead', sc.encoderDead, 'label', s);
+        'fwParams', P, 'encoderDead', sc.encoderDead, 'climbConnected', sc.climbConnected, 'label', s);
     w = warning('off', 'run_twin:liveIno');
     R = run_twin(o);
     warning(w);
@@ -213,6 +240,23 @@ Tr = cell2table(rows, 'VariableNames', {'trace', 'unit', 'rms_diff', 'max_abs_di
 Tr.trace = string(Tr.trace);  Tr.unit = string(Tr.unit);  Tr.note = string(Tr.note);
 end
 
+function L = wrapWords(s, n)
+% Split a text into lines of at most about n characters, at spaces.
+w = split(s, " ");
+L = strings(0, 1);  cur = "";
+for k = 1:numel(w)
+    if strlength(cur) > 0 && strlength(cur) + 1 + strlength(w(k)) > n
+        L(end + 1, 1) = cur; %#ok<AGROW>
+        cur = w(k);
+    elseif strlength(cur) > 0
+        cur = cur + " " + w(k);
+    else
+        cur = w(k);
+    end
+end
+if strlength(cur) > 0, L(end + 1, 1) = cur; end
+end
+
 function J = slim(J)
 % Keep what the pictures need (the full Y with internals is large).
 keep = {'t_s', 'shoulder_deg', 'climb_deg', 'elbowJoint_deg', 'servo_d26_deg', 'servo_d8_deg', ...
@@ -225,16 +269,17 @@ function plotCompare(R, J, M, s, sc, file)
 fig = figure('Visible', 'off', 'Position', [50 50 1200 1050]);
 theme(fig, "light");
 tl = tiledlayout(fig, 5, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
-title(tl, sprintf('ALZONA twin "%s": joined Simulink model (Stateflow + Simscape) vs run\\_twin (replica + AlzonaPlant)', s), ...
+title(tl, sprintf('ALZONA twin "%s"\njoined Simulink model (Stateflow + Simscape) vs run\\_twin (replica + AlzonaPlant)', s), ...
     'FontWeight', 'bold');
 both = ~isnan(M.diff_ms);
+whatTxt = strjoin(wrapWords(string(sc.what), 120), newline);   % long descriptions on several lines (1 Dec 2026: they were cut off)
 subtitle(tl, sprintf('%s\n%d of %d events matched (same kind, same order); event time |joined - run\\_twin|: median %.0f ms, max %.0f ms', ...
-    sc.what, nnz(both), height(M), median(abs(M.diff_ms(both))), max([0; abs(M.diff_ms(both))])));
+    whatTxt, nnz(both), height(M), median(abs(M.diff_ms(both))), max([0; abs(M.diff_ms(both))])));
 c1 = [0.00 0.45 0.74];  c2 = [0.85 0.33 0.10];
 ax = nexttile(tl);
 plot(ax, R.ts.t_s, R.ts.armAngle_deg, '-', 'Color', c1, 'LineWidth', 1.6); hold(ax, 'on');
 plot(ax, J.ts.t_s, J.ts.armAngle_deg, '--', 'Color', c2, 'LineWidth', 1.2);
-ylabel(ax, 'arm angle (deg)'); grid(ax, 'on');
+ylabel(ax, {'arm angle', '(firmware deg)'}); grid(ax, 'on');
 legend(ax, {'run\_twin', 'joined Simulink'}, 'Location', 'best');
 ax = nexttile(tl);
 plot(ax, R.ts.t_s, R.ts.climbAngle_deg, '-', 'Color', c1, 'LineWidth', 1.6); hold(ax, 'on');

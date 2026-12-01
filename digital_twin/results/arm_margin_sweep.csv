@@ -1,6 +1,6 @@
 mass_factor,upper_kg,fore_kg,peak_duty_pct,ms_at_35pct_cap,duty_passing_90deg_pct,hold_duty_at_120deg_pct,max_angle_deg,abort_rel_s,abort_text,firmware
-1,0.103871038309061,0.0615579960093643,34,0,31,5.718,122.8910649931,NaN,"",2282fbf3
-1.2,0.124645245970873,0.0738695952112372,35,1150,34.7457627118644,7.92866666666667,122.320655301073,NaN,"",2282fbf3
-1.3,0.135032349801779,0.0800253948121736,35,2120,35,10.3403333333333,121.892444346723,NaN,"",2282fbf3
-1.6,0.166193661294498,0.0984927936149829,35,4201,NaN,NaN,84.8522782011097,5.591,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
-2,0.207742076618122,0.123115992018729,35,1887,NaN,NaN,36.6230021345763,2.987,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
+1,0.312794919154278,0.0957241564738919,35,320,33.5611510791367,13,122.858519152781,NaN,"",2282fbf3
+1.2,0.375353902985134,0.11486898776867,35,6552,35,NaN,92.8229120424266,8.602,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
+1.3,0.406633394900562,0.124441403416059,35,1747,NaN,NaN,61.4301967794665,3.717,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
+1.6,0.500471870646845,0.153158650358227,35,1730,NaN,NaN,48.7026234939981,3.37,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3
+2,0.625589838308556,0.191448312947784,35,1941,NaN,NaN,41.8633399481067,3.211,"! Right angle move stopped: mano: the arm is not moving (blocked, or encoder loose).",2282fbf3

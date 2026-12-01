@@ -17,10 +17,12 @@ function R = check_alzona_sm(opts)
 %   THE TEST PROFILES (open loop: the inputs are fixed, no firmware)
 %     shoulder  duty steps on the shoulder motor: +45 % (rise), +22 % (sink
 %               to a lower balance), 0 % (fall back, braked), -15 % (push back).
-%               With the FITTED arm (g 22 %, c 12 % of T100) +45 % swings the
-%               arm over the top (no end stop is modelled): both models agree,
+%               With the FITTED arm (g 26 %, c 9 % of T100 since 1 Dec 2026;
+%               22 / 12 % on 28 Nov) +45 % swings the arm over the top (no end
+%               stop is modelled): both models agree,
 %               it is a model-vs-model check, not a robot motion.
-%     servo     arm lifted by a steady 22 % (= the fitted gravity torque g, so
+%     servo     arm lifted by a steady 22 % (the fitted gravity torque g of
+%               28 Nov, kept as the input since the refit of 1 Dec 2026, g 26 %:
 %               the fitted arm stays below the top; it was 30 % for the old
 %               placeholder arm); the elbow D26 sweeps 40 -> 120
 %               like the mano (1 deg per 25 ms) and back (1 deg per 60 ms),
@@ -90,7 +92,7 @@ profiles(end+1) = struct('name', "shoulder", 'title', 'shoulder duty steps +45/+
 
 % 2) elbow + wrist servos with the arm lifted
 U = mk(8);  t = U.t_s;  n = numel(t);
-U.dutyRight = 22 * (t >= 0.1);                  % 22 % = the fitted g: the arm rises to a balance below the top
+U.dutyRight = 22 * (t >= 0.1);                  % 22 % = the fitted g of 28 Nov (kept as the input; g is 26 % since 1 Dec 2026): the arm rises to a balance below the top
 U.dutyClimb = zeros(n, 1);
 w = 40 * ones(n, 1);                                         % elbow write angle, deg
 up = t >= 0.8 & t < 2.8;   w(up) = 40 + floor((t(up) - 0.8) / 0.025);    % +1 deg every 25 ms (mano sweep)
@@ -206,7 +208,7 @@ err = zeros(numel(idx), 1);
 pt = geo.points(strcmp({geo.points.name}, 'palm'));
 for m = 1:numel(idx)
     k = idx(m);
-    q.shoulder = Y.shoulder_deg(k);
+    q.shoulder = P.right.armAngleScale * Y.shoulder_deg(k);   % the REAL arm angle (shoulder_deg = gearbox output; plant_params armAngleScale, 1 Dec 2026)
     q.climb = Y.climb_deg(k);
     q.bow = Y.bow_deg(k);
     q.elbow = Y.elbowJoint_deg(k);

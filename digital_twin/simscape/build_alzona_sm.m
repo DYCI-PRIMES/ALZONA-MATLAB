@@ -14,7 +14,9 @@ function mdl = build_alzona_sm()
 %       3 servoUs_d26  microseconds  elbow servo pulse (NaN = no pulses)
 %       4 servoUs_d8   microseconds  wrist servo pulse
 %       5 servoUs_d27  microseconds  the servo below the shoulder
-%     OUTPUTS (see the outport names): shoulder angle, climb shaft angle,
+%     OUTPUTS (see the outport names): shoulder angle (at the gearbox
+%       output = the firmware's degrees; the REAL arm angle in the 3D model
+%       is armAngleScale times it, plant_params, since 1 Dec 2026), climb shaft angle,
 %       encoder counts, TOP/BOTTOM switches, the 3 servos' real angles, the
 %       head bow angle, speeds, motor currents, battery voltage, the torque
 %       the elbow servo and the neck linkage must give, and where the palm
@@ -24,7 +26,8 @@ function mdl = build_alzona_sm()
 %     Battery and drivers   battery voltage under load (same formula as AlzonaPlant)
 %     Right shoulder motor  REV HD Hex + UltraPlanetary 4:1+5:1 -> torque
 %     Climb motor           REV HD Hex + 3:1+4:1+5:1 + the climb's gravity -> torque
-%     Servos                3 REV Smart Robot Servos: pulse -> real angle (rate limited)
+%     Servos                3 servos: pulse -> real angle (rate limited); each has its
+%                           own pulse scale (D26: 180-deg hobby, D8/D27: REV 270-deg)
 %     Bow linkage           climb shaft angle -> head bow angle ("linkage ratio")
 %     ALZONA 3D             Simscape Multibody: torso, head, right arm, climb shaft.
 %                           Gravity, inertia and the elbow's swing come from the
@@ -83,7 +86,7 @@ addMaskedMF(blk, box(250, 20, 150, 70), batteryCode(), {'bp'}, {'smP.smx.battery
 addMotor([mdl '/Right shoulder motor'], box(250, 130, 150, 80), 'smP.smx.right', false);
 addMotor([mdl '/Climb motor'], box(250, 250, 150, 90), 'smP.smx.climb', true);
 
-%% Servos (REV Smart Robot Servo, 270 deg mode)
+%% Servos (D26: 180-deg hobby scale; D8, D27: REV Smart Robot Servo, 270 deg mode)
 addServos([mdl '/Servos'], box(250, 380, 150, 110));
 
 %% Bow linkage: climb shaft angle -> head bow angle
@@ -249,6 +252,8 @@ for k = 1:3
         'InitialCondition', sprintf('smP.smx.servoInit_deg(%d)', k));
     add_block('simulink/Sources/Constant', [blk '/load on ' n], 'Position', box(120, y0 + 95, 30, 20), ...
         'Value', num2str(double(k == 1)));            % only the elbow (D26) feels the forearm's weight
+    add_block('simulink/Sources/Constant', [blk '/servo index ' n], 'Position', box(60, y0 + 95, 30, 20), ...
+        'Value', num2str(k));                         % 1 = D26, 2 = D8, 3 = D27: picks this servo's pulse scale in sp
     add_block('simulink/Sinks/Out1', [blk '/angle_' n '_deg'], 'Position', box(560, y0 + 18, 30, 14));
     L = @(a, b) add_line(blk, a, b, 'autorouting', 'smart');
     L(['us_' n '/1'], [mf '/1']);
@@ -256,15 +261,17 @@ for k = 1:3
     L(['angle ' n '/1'], [mf '/3']);
     L('shoulder_deg/1', [mf '/4']);
     L(['load on ' n '/1'], [mf '/5']);
+    L(['servo index ' n '/1'], [mf '/6']);
     L([mf '/1'], ['angle ' n '/1']);
     L([mf '/2'], ['last command ' n '/1']);
     L(['angle ' n '/1'], ['angle_' n '_deg/1']);
 end
 mo = Simulink.Mask.create(blk);
 mo.addParameter('Name', 'sp', 'Value', 'smP.smx.servo', 'Type', 'edit', 'Prompt', 'Servo numbers (from sm_params)');
-desc = ['REV Smart Robot Servos D26 (elbow), D8 (wrist), D27 (below the shoulder): 500-2500 us = 270 deg; ' ...
-        'first-order follower (20 ms) with a speed limit (0.13 s/60 deg); the forearm''s weight slows the elbow. ' ...
-        'Same model as AlzonaPlant.stepServos.'];
+desc = ['Servos D26 (elbow), D8 (wrist), D27 (below the shoulder), each with its own pulse scale ' ...
+        '(D26: 544-2400 us = 180 deg, a hobby servo, ESTIMATE since 1 Dec 2026; D8, D27: REV SRS 500-2500 us = 270 deg); ' ...
+        'first-order follower (20 ms) with a speed limit (0.13 s/60 deg); the forearm''s weight slows the elbow; ' ...
+        'a servo marked frozen ignores its pulses. Same model as AlzonaPlant.stepServos.'];
 mo.Description = desc;
 set_param(blk, 'Description', desc);
 end
@@ -342,7 +349,18 @@ cv.elbow    = addS2PS(sys, 'angle -> PS (elbow)',     box(320, 190, 40, 30), 'de
 cv.wrist    = addS2PS(sys, 'angle -> PS (wrist)',     box(320, 270, 40, 30), 'deg', true);
 cv.d27      = addS2PS(sys, 'angle -> PS (D27)',       box(320, 350, 40, 30), 'deg', true);
 cv.bow      = addS2PS(sys, 'angle -> PS (bow)',       box(320, 430, 40, 30), 'deg', true);
-L('shoulderTorque_Nm/1', 'torque -> PS (shoulder)/1');
+% The shoulder joint below is the REAL arm angle. The gearbox output (the
+% motor block, the encoder, every outport) turns 1/armAngleScale times as
+% far (plant_params, 1 Dec 2026: a rigid extra reduction, ESTIMATE 0.76):
+% torque at the arm = torque at the gearbox output / armAngleScale, and the
+% joint's angle and speed / armAngleScale = the gearbox output's.
+addFcn(sys, 'shoulder torque at the arm', box(200, 30, 100, 30), 'u(1)/smP.right.armAngleScale');
+addFcn(sys, 'shoulder: gearbox angle', box(2600, 40, 70, 30), 'u(1)/smP.right.armAngleScale');
+addFcn(sys, 'shoulder: gearbox speed', box(2600, 100, 70, 30), 'u(1)/smP.right.armAngleScale');
+add_line(sys, 'shoulder: gearbox angle/1', 'shoulder_deg/1', 'autorouting', 'smart');
+add_line(sys, 'shoulder: gearbox speed/1', 'shoulder_rad_s/1', 'autorouting', 'smart');
+L('shoulderTorque_Nm/1', 'shoulder torque at the arm/1');
+L('shoulder torque at the arm/1', 'torque -> PS (shoulder)/1');
 L('climbTorque_Nm/1', 'torque -> PS (climb)/1');
 L('elbow joint angle/1', 'angle -> PS (elbow)/1');
 L('wrist joint angle/1', 'angle -> PS (wrist)/1');
@@ -399,7 +417,8 @@ for k = 1:numel(geo.joints)
                 'SensePosition', 'on', 'SenseVelocity', 'on', ...
                 'PositionTargetSpecify', 'on', 'PositionTargetValue', 'smP.right.initialAngle_deg', 'PositionTargetPriority', 'High', ...
                 'VelocityTargetSpecify', 'on', 'VelocityTargetValue', '0', 'VelocityTargetPriority', 'High');
-            set_param(jb, 'Description', 'Right shoulder (pitch): 0 = arm hanging down, + = forward/up. Driven by the shoulder motor torque.');
+            set_param(jb, 'Description', ['Right shoulder (pitch): the REAL arm angle, 0 = arm hanging down, + = forward/up. ' ...
+                'Driven by the shoulder motor torque / armAngleScale; its angle / armAngleScale is the gearbox output (shoulder_deg).']);
         case 'climb'
             set_param(jb, 'TorqueActuationMode', 'InputTorque', 'MotionActuationMode', 'ComputedMotion', ...
                 'SensePosition', 'on', 'SenseVelocity', 'on', ...
@@ -433,8 +452,8 @@ for k = 1:numel(geo.joints)
     fprintf('  %s joint: %d left ports, %d right ports\n', j.name, numel(pJ.LConn), numel(pJ.RConn));
     switch j.name
         case 'shoulder'
-            addPS2S(sys, 'shoulder q', box(x0 + 70, 480, 40, 24), 'deg', pJ.RConn(2), 'shoulder_deg');
-            addPS2S(sys, 'shoulder w', box(x0 + 70, 520, 40, 24), 'rad/s', pJ.RConn(3), 'shoulder_rad_s');
+            addPS2S(sys, 'shoulder q', box(x0 + 70, 480, 40, 24), 'deg', pJ.RConn(2), 'shoulder: gearbox angle');
+            addPS2S(sys, 'shoulder w', box(x0 + 70, 520, 40, 24), 'rad/s', pJ.RConn(3), 'shoulder: gearbox speed');
         case 'climb'
             addPS2S(sys, 'climb q', box(x0 + 70, 480, 40, 24), 'deg', pJ.RConn(2), 'climb_deg');
             addPS2S(sys, 'climb w', box(x0 + 70, 520, 40, 24), 'rad/s', pJ.RConn(3), 'climb_rad_s');
@@ -725,14 +744,22 @@ end
 
 function c = servoCode()
 c = strjoin({
-'function [rate, cmd] = servo_model(us, cmdPrev, angle, shoulderDeg, loadOn, sp)'
-'% REV Smart Robot Servo (the same model as AlzonaPlant.stepServos):'
+'function [rate, cmd] = servo_model(us, cmdPrev, angle, shoulderDeg, loadOn, k, sp)'
+'% One servo (the same model as AlzonaPlant.stepServos):'
 '% it follows the commanded angle like a first-order lag (time constant tau)'
-'% with a speed limit. A pulse outside 500-2500 us, or no pulse (NaN), is'
-'% ignored: the servo keeps its last valid command.'
+'% with a speed limit. k = 1 D26, 2 D8, 3 D27 picks its pulse scale'
+'% (sp.minUs(k) .. sp.maxUs(k) = sp.range_deg(k), 0 deg at sp.centerUs(k)).'
+'% A pulse outside that range, or no pulse (NaN), is ignored: the servo'
+'% keeps its last valid command. A frozen servo (sp.frozen(k) = 1) ignores'
+'% every pulse and stays where it is.'
 '%   rate = how fast the real angle changes, deg/s (integrated next to this block)'
-'if isfinite(us) && us >= sp.minUs && us <= sp.maxUs'
-'    cmd = (us - sp.centerUs) * sp.range_deg / (sp.maxUs - sp.minUs);   % 0.135 deg per us'
+'if sp.frozen(k) > 0'
+'    cmd = cmdPrev;'
+'    rate = 0;'
+'    return'
+'end'
+'if isfinite(us) && us >= sp.minUs(k) && us <= sp.maxUs(k)'
+'    cmd = (us - sp.centerUs(k)) * sp.range_deg(k) / (sp.maxUs(k) - sp.minUs(k));'
 'else'
 '    cmd = cmdPrev;'
 'end'
@@ -741,7 +768,7 @@ c = strjoin({
 'if loadOn > 0 && sp.elbowLoad > 0 && gap ~= 0'
 '    % The forearm''s weight, felt by the elbow servo D26 (AlzonaPlant.elbowGravityTorque)'
 '    b  = sp.bendSign * (angle - sp.straight_deg) * pi / 180;   % elbow bend, rad'
-'    th = shoulderDeg * pi / 180;                               % shoulder angle, rad'
+'    th = sp.armScale * shoulderDeg * pi / 180;                 % the REAL arm angle, rad (shoulderDeg = gearbox output)'
 '    Tg = -sp.foreMass_kg * sp.g * sp.foreCom_m * (sin(b) * cos(th) + cos(b) * cos(sp.elbowPlane_deg * pi / 180) * sin(th));'
 '    against = max(0, -sign(gap) * sp.bendSign * Tg);           % only a load that resists the motion slows it'
 '    maxRate = sp.rate_dps * max(0, 1 - against / sp.stall_Nm); % straight speed-torque line'

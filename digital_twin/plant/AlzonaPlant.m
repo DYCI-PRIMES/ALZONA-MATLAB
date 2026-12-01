@@ -46,10 +46,20 @@ classdef AlzonaPlant < handle
 %        is |duty| * (Vbatt - backEMF)/R per motor (see step()).
 %     4. Load: J dw/dt = gearbox torque + gravity + push - friction.
 %        Right arm = a 2-part pendulum (upper arm + forearm) whose shape
-%        changes with the elbow servo D26. Climb = a gravity torque
+%        changes with the elbow servo D26. Since 1 Dec 2026 the right arm
+%        turns P.right.armAngleScale (0.76, ESTIMATE) degrees per degree of
+%        the gearbox output (= the firmware's encoder degrees): a rigid
+%        extra reduction, so the arm's gravity torque reaches the shaft x
+%        armAngleScale and its inertia x armAngleScale^2 (plant_params).
+%        The joint's own angle stays the gearbox output = what the firmware
+%        reads; truth().right.armAngle_deg is the REAL arm angle (pictures,
+%        the 3D model). Climb = a gravity torque
 %        (constant, or a function of the angle) + friction + end stops.
 %        Friction = viscous + sliding (Coulomb) + break-away (stiction).
 %     5. Encoder: 28 counts per motor turn, whole counts only.
+%        P.climb.connected = false (1 Dec 2026): the climb motor and its
+%        encoder are NOT plugged in (as the team left them for the 30 Nov
+%        video and the 1 Dec manos): no climb motor current, climb count 0.
 %     6. Climb switches: angle thresholds with a small hysteresis.
 %     7. Servos: follow the commanded angle like a first-order lag with a
 %        speed limit; optionally slowed by the forearm's weight (elbow).
@@ -62,7 +72,7 @@ classdef AlzonaPlant < handle
         Vbus_V          % battery voltage at the drivers during the last small step, V
         Right           % right shoulder joint: state + constants (see newJoint)
         Climb           % climb joint: state + constants
-        Servo           % .d26 .d8 .d27, each with .angle_deg (real) and .cmd_deg (commanded), servo degrees (0 = 1500 us)
+        Servo           % .d26 .d8 .d27, each with .angle_deg (real) and .cmd_deg (commanded), servo degrees (0 = the servo's centre pulse: 1500 us on the shared REV scale, 1472 us for D26)
         TopPressed      % TOP switch (D15) closed?
         BottomPressed   % BOTTOM switch (D14) closed?
     end
@@ -84,7 +94,7 @@ classdef AlzonaPlant < handle
             % Servos start where setup() wrote them (firmware lines 2534-2549).
             for k = 1:numel(AlzonaPlant.SERVO_NAMES)
                 name = AlzonaPlant.SERVO_NAMES{k};
-                a = AlzonaPlant.servoUsToDeg(P.servo.initialUs.(name), P.servo);
+                a = AlzonaPlant.servoUsToDeg(P.servo.initialUs.(name), P.servo, name);
                 obj.Servo.(name) = struct('angle_deg', a, 'cmd_deg', a);
             end
             % Switches at power-on: no history yet, so just compare the angle.
@@ -104,13 +114,14 @@ classdef AlzonaPlant < handle
 
             % 2) The arm's pendulum numbers for the current elbow bend.
             [gA, gB, Jarm] = obj.armGeometry();
+            ks = obj.armScale();              % real arm deg per gearbox-output deg (1 Dec 2026)
 
             % 3) Many small fixed steps of the two motors + their loads.
             nSub = max(1, ceil(dt_s / P_.sim.maxSubstep_s - 1e-9));
             h = dt_s / nSub;
             r = obj.Right;
             c = obj.Climb;
-            r.J = r.Jrotor + Jarm;            % total inertia at the shoulder output
+            r.J = r.Jrotor + ks^2 * Jarm;     % total inertia at the shoulder's gearbox output (the arm's x ks^2)
             c.J = c.Jrotor + P_.climb.loadInertia_kgm2;
             decayR = AlzonaPlant.currentDecay(r, h);
             decayC = AlzonaPlant.currentDecay(c, h);
@@ -135,8 +146,10 @@ classdef AlzonaPlant < handle
                 [aR, bR] = AlzonaPlant.batteryShare(r, dR);
                 [aC, bC] = AlzonaPlant.batteryShare(c, dC);
                 vbus = (Vbatt + Rint * (bR + bC)) / (1 + Rint * (aR + aC));
-                % Right arm: gravity of the 2-part pendulum (+ an outside push).
-                Tg = -g * (gA * sin(r.theta) + gB * cos(r.theta));
+                % Right arm: gravity of the 2-part pendulum at the REAL arm
+                % angle ks*theta, seen at the gearbox output (x ks), + an
+                % outside push (at the gearbox output).
+                Tg = -g * ks * (gA * sin(ks * r.theta) + gB * cos(ks * r.theta));
                 r.Tload = Tg + r.Text;
                 r = advanceJoint(r, r.wiring * dR * vbus, h, decayR);
                 % Climb: gravity pulls DOWN (+) (+ an outside push).
@@ -161,6 +174,9 @@ classdef AlzonaPlant < handle
             % What the firmware reads right now (no time passes).
             sens.encRight = AlzonaPlant.encoderCount(obj.Right);
             sens.encClimb = AlzonaPlant.encoderCount(obj.Climb);
+            if ~obj.Climb.connected
+                sens.encClimb = int32(0);         % climb NOT CONNECTED (P.climb.connected = false): its encoder sends no counts
+            end
             sens.topPressed = obj.TopPressed;
             sens.bottomPressed = obj.BottomPressed;
         end
@@ -175,6 +191,7 @@ classdef AlzonaPlant < handle
             tr.climb.topPressed = obj.TopPressed;
             tr.climb.bottomPressed = obj.BottomPressed;
             tr.right.elbowBend_deg = obj.elbowBend_deg();
+            tr.right.armAngle_deg = obj.armScale() * tr.right.angle_deg;   % the REAL arm angle (angle_deg = gearbox output = the firmware's degrees)
             tr.servo = obj.Servo;
         end
 
@@ -200,8 +217,11 @@ classdef AlzonaPlant < handle
     methods (Access = private)
         function stepServos(obj, dt_s, us)
             % Each servo: a first-order follower of its commanded angle with a
-            % speed limit. A pulse outside 500-2500 us, or no pulse (NaN), is
-            % ignored: the servo keeps its last valid command.
+            % speed limit. A pulse outside its scale's range (500-2500 us for
+            % the shared REV scale, 544-2400 us for D26), or no pulse (NaN),
+            % is ignored: the servo keeps its last valid command. A servo
+            % with P.servo.frozen.(name) = true ignores every pulse and stays
+            % where it is (a what-if switch; no scenario of the twin uses it).
             S = obj.P.servo;
             vScale = S.supply_V / S.ratedVoltage_V;     % speed and torque ~ voltage
             rate = 60 / S.speed_s_per60 * vScale;       % deg/s, no load
@@ -210,9 +230,13 @@ classdef AlzonaPlant < handle
             for k = 1:numel(AlzonaPlant.SERVO_NAMES)
                 name = AlzonaPlant.SERVO_NAMES{k};
                 sv = obj.Servo.(name);
+                if AlzonaPlant.servoFrozen(S, name)
+                    continue                                % commanded, but it does not move
+                end
                 pulse = us.(name);
-                if isfinite(pulse) && pulse >= S.minUs && pulse <= S.maxUs
-                    sv.cmd_deg = AlzonaPlant.servoUsToDeg(pulse, S);
+                sc = AlzonaPlant.servoScale(S, name);
+                if isfinite(pulse) && pulse >= sc.minUs && pulse <= sc.maxUs
+                    sv.cmd_deg = AlzonaPlant.servoUsToDeg(pulse, S, name);
                 end
                 gap = sv.cmd_deg - sv.angle_deg;
                 maxRate = rate;
@@ -233,15 +257,27 @@ classdef AlzonaPlant < handle
             % Elbow bend in degrees: 0 = forearm in line with the upper arm,
             % + = bent toward the arm's + direction (forward/up).
             R = obj.P.right;
-            straight = AlzonaPlant.servoUsToDeg(R.elbowStraight_us, obj.P.servo);
+            straight = AlzonaPlant.servoUsToDeg(R.elbowStraight_us, obj.P.servo, 'd26');
             beta = R.elbowBendSign * (obj.Servo.d26.angle_deg - straight);
+        end
+
+        function ks = armScale(obj)
+            % Real arm degrees per gearbox-output (firmware) degree,
+            % P.right.armAngleScale (1 when the field is missing: an old P).
+            if isfield(obj.P.right, 'armAngleScale')
+                ks = obj.P.right.armAngleScale;
+            else
+                ks = 1;
+            end
         end
 
         function [gA, gB, J] = armGeometry(obj)
             % The right arm as a 2-part pendulum. Its weight gives a torque
-            % at the shoulder of  -g * (gA*sin(theta) + gB*cos(theta)),
-            % theta = shoulder angle from hanging down. gA and gB are
-            % "mass x distance" (kg*m) and change with the elbow bend.
+            % at the ARM of  -g * (gA*sin(a) + gB*cos(a)), a = the real arm
+            % angle from hanging down (= armAngleScale x the joint angle;
+            % step() turns it into the torque at the gearbox output). gA and
+            % gB are "mass x distance" (kg*m) and change with the elbow bend.
+            % J is the arm's inertia about the shoulder axle (at the arm).
             R = obj.P.right;
             b = deg2rad(obj.elbowBend_deg());
             cr = cosd(R.elbowPlane_deg);
@@ -260,7 +296,7 @@ classdef AlzonaPlant < handle
             % + bend direction (it pulls the forearm toward hanging down).
             R = obj.P.right;
             b = deg2rad(obj.elbowBend_deg());
-            th = obj.Right.theta;
+            th = obj.armScale() * obj.Right.theta;   % the REAL arm angle
             T = -R.foreMass_kg * obj.P.gravity_mps2 * R.foreCom_m * ...
                 (sin(b) * cos(th) + cos(b) * cosd(R.elbowPlane_deg) * sin(th));
         end
@@ -305,11 +341,40 @@ classdef AlzonaPlant < handle
             K.b_Nms = K.Kt_Nm_A * m.freeCurrent_A / K.wFree_rad_s;
         end
 
-        function deg = servoUsToDeg(us, S)
-            % Pulse width (us) -> the servo's real angle, degrees, 0 = centre
-            % (1500 us). Smart Robot Servo: 500..2500 us = 270 deg, so
-            % 0.135 deg per us. Example: 956 us (write 40) -> -73.4 deg.
-            deg = (us - S.centerUs) * S.range_deg / (S.maxUs - S.minUs);
+        function deg = servoUsToDeg(us, S, name)
+            % Pulse width (us) -> the servo's real angle, degrees, 0 = the
+            % centre pulse of that servo's scale.
+            %   servoUsToDeg(us, S)        the SHARED scale (S.minUs ...): REV
+            %                              Smart Robot Servo, 500..2500 us =
+            %                              270 deg, 0.135 deg per us (D8, D27)
+            %   servoUsToDeg(us, S, name)  servo 'd26', 'd8' or 'd27': its own
+            %                              scale S.scale.(name) if it has one
+            %                              (D26: 544..2400 us = 180 deg, since
+            %                              1 Dec 2026), else the shared scale
+            % Examples: 956 us (write 40) on D26 -> -50.0 deg (shared REV
+            % scale: -73.4 deg); 1781 us (write 120) on D26 -> +30.0 deg.
+            if nargin < 3
+                sc = S;
+            else
+                sc = AlzonaPlant.servoScale(S, name);
+            end
+            deg = (us - sc.centerUs) * sc.range_deg / (sc.maxUs - sc.minUs);
+        end
+
+        function sc = servoScale(S, name)
+            % The pulse scale of one servo: struct minUs, centerUs, maxUs,
+            % range_deg. S.scale.(name) when given (only D26 today), else the
+            % shared numbers S.minUs, S.centerUs, S.maxUs, S.range_deg.
+            if isfield(S, 'scale') && isfield(S.scale, name)
+                sc = S.scale.(name);
+            else
+                sc = struct('minUs', S.minUs, 'centerUs', S.centerUs, 'maxUs', S.maxUs, 'range_deg', S.range_deg);
+            end
+        end
+
+        function tf = servoFrozen(S, name)
+            % true when servo name ignores its pulses (P.servo.frozen.(name)).
+            tf = isfield(S, 'frozen') && isfield(S.frozen, name) && logical(S.frozen.(name));
         end
 
         function act = idleAct()
@@ -331,6 +396,15 @@ classdef AlzonaPlant < handle
             j.wiring = J.motorWiring;                          % +1 or -1
             j.encWiring = J.encoderWiring;                     % +1 or -1
             j.enabled = P.driver.enabled;
+            % connected = false (P.climb.connected, 1 Dec 2026): the motor's
+            % cable and its encoder are not plugged in (the team left the
+            % climb so on purpose for the 30 Nov video and the 1 Dec manos):
+            % no current reaches the motor (no torque; it coasts like a
+            % bridge with EN low, its gearbox friction stays), and sensors()
+            % reports a climb count of 0. Missing field = connected.
+            j.connected = true;
+            if isfield(J, 'connected'), j.connected = logical(J.connected); end
+            if ~j.connected, j.enabled = false; end
             j.Kt = K.Kt_Nm_A;
             j.Ke = K.Ke_Vs_rad;
             j.bm = K.b_Nms;

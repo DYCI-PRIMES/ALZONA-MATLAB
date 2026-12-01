@@ -4,14 +4,14 @@
 
 This repository is the MATLAB, Simulink, Stateflow and Simscape work done beside ALZONA, the DYCI Primes humanoid robot (WRO 2026 Future Innovators); the robot's own code is [DYCI-PRIMES/ALZONA](https://github.com/DYCI-PRIMES/ALZONA), and MATLAB never runs on the robot.
 
-**The award section:** [2-page version for the report](report/MATHWORKS_AWARD_2PAGE.md) ([PDF](report/MATHWORKS_AWARD_2PAGE.pdf)); [long version](MATHWORKS_AWARD_SECTION.md). The in-tune light's rules reached the robot as JavaScript (`tuneFeedback.js`, 20 Nov 2026), after a rule fixed in advance and a back-to-back test. The digital twin was built from records of past tests, without the robot; nothing from it was uploaded to the robot.
+**The award section:** [2-page version for the report](report/MATHWORKS_AWARD_2PAGE.md) ([PDF](report/MATHWORKS_AWARD_2PAGE.pdf)); [long version](MATHWORKS_AWARD_SECTION.md). The in-tune light's rules reached the robot as JavaScript (`tuneFeedback.js`, 20 Nov 2026), after a rule fixed in advance and a back-to-back test. The digital twin was built from records of past tests while the robot was away (27-29 Nov), then checked against the real robot (a team video of a real mano, 30 Nov, and the robot's own log, 1 Dec); nothing from it was uploaded to the robot.
 
 | Rubric line | Where to look |
 |---|---|
 | Problem context & strategy (5) | [2-page §1](report/MATHWORKS_AWARD_2PAGE.md#1-problem-context-and-strategy); [TEACH_ME §1](TEACH_ME.md#1-the-story-in-6-sentences); [twin: In short](digital_twin/README.md#in-short) |
 | Innovation & modeling (5) | [build_feedback_model.m](feedback_model/build_feedback_model.m) (Simulink + Stateflow light); [2-page §2](report/MATHWORKS_AWARD_2PAGE.md#2-the-in-tune-light-model-and-simulation) (sweep, negative result); [twin: The parts](digital_twin/README.md#the-parts) |
 | Test & verification (5) | [findings_feedback.md](feedback_model/results/findings_feedback.md); [deploy_decision.json](feedback_model/results/deploy_decision.json) (the rule fixed first); [twin: What is checked](digital_twin/README.md#what-is-checked-and-how) |
-| Code quality & readability (3) | [buildfile.m](buildfile.m) + [tests/](tests) (50 tests); [results/quality/](results/quality) (Code Analyzer, test results); [digital_twin/tests/](digital_twin/tests) (124 tests) |
+| Code quality & readability (3) | [buildfile.m](buildfile.m) + [tests/](tests) (50 tests); [results/quality/](results/quality) (Code Analyzer, test results); [digital_twin/tests/](digital_twin/tests) (132 tests: 131 pass; 1 tripwire flags that the robot's firmware changed after the twin was pinned) |
 | Report quality & product feedback (2) | [2-page §6](report/MATHWORKS_AWARD_2PAGE.md#6-achievements-lessons-reflections-and-product-feedback); [long version: product feedback](MATHWORKS_AWARD_SECTION.md#product-feedback-to-mathworks); [Limits](#limits) |
 
 | Required item | Where |
@@ -26,7 +26,7 @@ This repository is the MATLAB, Simulink, Stateflow and Simscape work done beside
 
 - `buildtool` (this folder): Code Analyzer, then the 50 unit tests; about 4 min.
 - `run_all` (this folder): makes every result again; about 35-41 min. It needs the robot repository cloned next to this one as `alzona-final`. The singers' recorded takes are not public (their analysis is in `results/`), so the steps that read them run only on the team laptop.
-- `run_alzona_twin` (in `digital_twin/`): a full mano in the joined model, 62 s; `run_alzona_twin("bow")` for the bow alone. `runtests('tests')` there runs the twin's 124 tests (888 s).
+- `run_alzona_twin` (in `digital_twin/`): a full mano in the joined model, 62 s; `run_alzona_twin("bow")` for the bow alone. `runtests('tests')` there runs the twin's 132 tests (about 21 min; 131 pass, the tripwire is expected).
 - Without MATLAB: `node feedback_model/js/check_vectors.mjs feedback_model/feedback_vectors_deploy.json`, the Simulink-to-JavaScript back-to-back test.
 
 Details: [What you need](#what-you-need), [How to run it](#how-to-run-it), [the twin's How to run it](digital_twin/README.md#how-to-run-it).

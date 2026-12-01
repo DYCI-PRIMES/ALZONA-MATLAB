@@ -107,10 +107,14 @@ classdef PlantTest < matlab.unittest.TestCase
             % placeholder arm (49 deg after 0.5 s instead of < 45 deg).
             testCase.verifyLessThan(a(500), 60, 'it must be well on the way down after 0.5 s');
             testCase.verifyLessThan(max(a(2:end)), 90, 'it must never rise above where it started');
-            % The rest band: gravity torque <= stiction.
+            % The rest band: gravity torque <= stiction. (Angles here are the
+            % plant's joint = gearbox-output angle; since 1 Dec 2026 gravity
+            % acts at the real arm angle armAngleScale x that and reaches the
+            % shaft x armAngleScale, plant_params.)
             gA = P.right.upperMass_kg * P.right.upperCom_m + ...
                  P.right.foreMass_kg * (P.right.upperLength_m + P.right.foreCom_m);
-            band = asind(P.right.stiction_Nm / (P.gravity_mps2 * gA));
+            ks = P.right.armAngleScale;
+            band = asind(P.right.stiction_Nm / (P.gravity_mps2 * ks * gA)) / ks;
             testCase.verifyLessThan(abs(a(end)), band + 0.1);
             testCase.verifyTrue(plant.truth().right.stuck, 'it must come to rest');
             testCase.verifyLessThan(abs(log.rightDps(end)), 1e-9);
@@ -193,16 +197,48 @@ classdef PlantTest < matlab.unittest.TestCase
         end
 
         function servo_pulses_become_angles(testCase)
-            % Smart Robot Servo: 500..2500 us = 270 deg, 1500 us = centre.
+            % D8, D27 (the shared scale): Smart Robot Servo, 500..2500 us =
+            % 270 deg, 1500 us = centre. D26 (its own scale since 1 Dec 2026,
+            % plant_params S.scale.d26): a 180-deg hobby servo, 544..2400 us
+            % = 180 deg, 1472 us = centre. (Until 30 Nov D26 was on the REV
+            % scale too: 956 us was -73.44 deg and the mano bend 111.4 deg.)
             S = plant_params().servo;
             testCase.verifyEqual(AlzonaPlant.servoUsToDeg([500 1500 2500], S), [-135 0 135], AbsTol=1e-12);
-            testCase.verifyEqual(AlzonaPlant.servoUsToDeg(956, S), -73.44, AbsTol=1e-9);
+            testCase.verifyEqual(AlzonaPlant.servoUsToDeg([500 1500 2500], S, 'd8'), [-135 0 135], AbsTol=1e-12);
+            testCase.verifyEqual(AlzonaPlant.servoUsToDeg([500 1500 2500], S, 'd27'), [-135 0 135], AbsTol=1e-12);
+            testCase.verifyEqual(AlzonaPlant.servoUsToDeg([544 1472 2400], S, 'd26'), [-90 0 90], AbsTol=1e-12);
+            testCase.verifyEqual(AlzonaPlant.servoUsToDeg(956, S, 'd26'), (956 - 1472) * 180 / 1856, AbsTol=1e-12);   % -50.04
+            % the mano's elbow write 40 -> 120 (956 -> 1781 us) bends 80.0 deg
+            % (the team video of 30 Nov 2026 says about 75-105 deg, rough)
+            testCase.verifyEqual(diff(AlzonaPlant.servoUsToDeg([956 1781], S, 'd26')), 80.01, AbsTol=0.01);
             % Power-on: the servos are where setup() put them.
             plant = AlzonaPlant();
             tr = plant.truth();
-            testCase.verifyEqual(tr.servo.d26.angle_deg, -73.44, AbsTol=1e-9);
+            testCase.verifyEqual(tr.servo.d26.angle_deg, (956 - 1472) * 180 / 1856, AbsTol=1e-9);
             testCase.verifyEqual(tr.servo.d8.angle_deg, -3.78, AbsTol=1e-9);
             testCase.verifyEqual(tr.right.elbowBend_deg, 0, 'rest = straight elbow');
+        end
+
+        function frozen_servo_ignores_its_pulses(testCase)
+            % P.servo.frozen.d8 = true (a what-if switch: no scenario of the
+            % twin uses it since the "30-Nov video" setting was removed on
+            % 1 Dec 2026): the wrist is commanded 90 -> 150 but stays at rest,
+            % while the elbow still follows its pulses.
+            P = plant_params();
+            P.servo.frozen.d8 = true;
+            plant = AlzonaPlant(P);
+            a0 = plant.truth().servo.d8.angle_deg;
+            act = AlzonaPlant.idleAct();
+            act.servoUs.d8 = 2090;
+            act.servoUs.d26 = 1781;
+            PlantTest.runAct(plant, 0.5, act);
+            tr = plant.truth();
+            testCase.verifyEqual(tr.servo.d8.angle_deg, a0, 'the frozen wrist does not move');
+            testCase.verifyEqual(tr.servo.d26.angle_deg, AlzonaPlant.servoUsToDeg(1781, P.servo, 'd26'), ...
+                "AbsTol", 0.01, 'the elbow is not frozen');
+            % the default plant has no frozen servo
+            Pd = plant_params();
+            testCase.verifyFalse(any(cell2mat(struct2cell(Pd.servo.frozen))), 'nothing is frozen by default');
         end
 
         function servo_follows_with_a_speed_limit(testCase)
@@ -259,7 +295,7 @@ classdef PlantTest < matlab.unittest.TestCase
                 plant = AlzonaPlant(P);
                 act = AlzonaPlant.idleAct();
                 act.servoUs.d26 = 1781;
-                target = AlzonaPlant.servoUsToDeg(1781, P.servo);
+                target = AlzonaPlant.servoUsToDeg(1781, P.servo, 'd26');   % D26's own scale
                 n = 0;
                 while plant.truth().servo.d26.angle_deg < target - 1 && n < 2000
                     plant.step(PlantTest.DT, act);
@@ -282,7 +318,8 @@ classdef PlantTest < matlab.unittest.TestCase
             straight = plant.truth().right.loadTorque_Nm;
             gA = P.right.upperMass_kg * P.right.upperCom_m + ...
                  P.right.foreMass_kg * (P.right.upperLength_m + P.right.foreCom_m);
-            testCase.verifyEqual(straight, -P.gravity_mps2 * gA, "RelTol", 1e-9, 'straight arm at 90 deg');
+            ks = P.right.armAngleScale;              % gravity at the REAL angle ks*90, seen at the shaft x ks (1 Dec 2026)
+            testCase.verifyEqual(straight, -P.gravity_mps2 * ks * gA * sind(ks * 90), "RelTol", 1e-9, 'straight arm at 90 firmware deg');
             act = AlzonaPlant.idleAct();
             act.servoUs.d26 = 1781;                  % mano elbow
             PlantTest.runAct(plant, 1, act);

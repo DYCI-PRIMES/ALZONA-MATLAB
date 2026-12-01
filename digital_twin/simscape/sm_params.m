@@ -1,8 +1,10 @@
-function P = sm_params()
+function P = sm_params(pp)
 %SM_PARAMS  All numbers of the Simscape Multibody model of ALZONA (alzona_arm_sm.slx).
 %   P = sm_params() returns ONE struct. It is plant_params() (the MATLAB
 %   plant's numbers) with a few changes, plus a new part P.sm with the 3D
 %   shapes and the Simscape-only settings.
+%   P = sm_params(pp) the same, starting from the plant struct pp instead
+%   of plant_params() (a what-if plant, e.g. another armAngleScale).
 %
 %   WHY START FROM plant_params?  The Simscape model and plant/AlzonaPlant.m
 %   are two separate models of the same robot. To compare them fairly they
@@ -32,7 +34,11 @@ function P = sm_params()
 %   "ESTIMATE" = a guess that must be fitted from robot data later.
 
 %% 1) Start from the MATLAB plant's numbers (single source for the physics)
-P = plant_params();
+if nargin < 1 || isempty(pp)
+    P = plant_params();
+else
+    P = pp;
+end
 
 %% 2) Gear ratios + encoder from the firmware the robot runs (fw_params)
 fw = fw_params();                                   % default = newest uploaded firmware
@@ -46,10 +52,12 @@ P.sm.fwId = string(fw.fwId);                        % which firmware these numbe
 % Photo values: top of the shoulder cover -> elbow ball ~33 cm, the cover
 % itself ~28 cm long, forearm tube ~19-20 cm, hand ~10 cm, cover width
 % ~18-19 cm, forearm width at the elbow ~10 cm, hand width ~9 cm.
-% ASSUMPTION: the shoulder AXLE is 5 cm below the top of the cover, so
-% shoulder axle -> elbow axle = 33 - 5 = 28 cm.
+% The shoulder AXLE sits 13.4 cm below the top of the cover (1 Dec 2026;
+% FITTED to the team video of 30 Nov 2026 so the fingertips reach the visor
+% at the helmet centre's height, as filmed; was a 5 cm ASSUMPTION), so
+% shoulder axle -> elbow axle = 33 - 13.4 = 19.6 cm (plant_params upperLength_m).
 G.coverTopToElbow_m   = 0.33;    % 33 cm: top of the shoulder cover -> elbow ball centre. SOURCE: team photo
-G.coverTopAboveAxle_m = 0.05;    % 5 cm: top of the cover above the shoulder axle. ASSUMPTION (not measured)
+G.coverTopAboveAxle_m = 0.134;   % 13.4 cm: top of the cover above the shoulder axle. FITTED (rough) to the team video of 30 Nov 2026 (Video_20261130_151010_675.mp4), not measured; was 0.05 (ASSUMPTION) until 30 Nov
 G.coverLength_m       = 0.28;    % 28 cm: the beige shoulder cover. SOURCE: team photo
 G.coverRadius_m       = 0.0925;  % 18.5 cm wide cover. SOURCE: team photo (18-19 cm)
 G.d27Below_m          = 0.03;    % 3 cm: servo D27 ("below the shoulder") turns the arm below this point. ASSUMPTION
@@ -61,10 +69,12 @@ G.handWidth_m         = 0.09;    % 9 cm hand width. SOURCE: team photo
 G.handThick_m         = 0.03;    % 3 cm hand thickness. ESTIMATE
 % Where things are on the robot (world frame: X = forward, Y = the robot's
 % LEFT, Z = up; origin = middle of the waist). Not measured - only for the
-% pictures and the bow pivot. ESTIMATES.
-G.shoulder_m          = [0, -0.26, 0.40];   % right shoulder axle (the right arm is on the -Y side)
-G.torso_m             = [0.24, 0.33, 0.40]; % chest box: depth, width, height (waist to shoulders)
-G.bowPivot_m          = [0, 0, 0.33];       % the bow turns the head/neck about this point (video: "near chest height")
+% pictures and the bow pivot. ESTIMATES. Changed 1 Dec 2026 so the clone's
+% mano looks like the team video of 30 Nov 2026 (the shoulder's swing does
+% not depend on where the axle is; only the pictures and the head's place do).
+G.shoulder_m          = [0, -0.19, 0.316];  % right shoulder axle (the right arm is on the -Y side). y -0.19: team photo 5 of 28 Nov, the printed belt ring (24-25 cm) as the scale puts the arm axes at +-0.175-0.195 m (was -0.26, ESTIMATE). z 0.316 = sleeve top 0.45 (unchanged) - 0.134 (was 0.40)
+G.torso_m             = [0.24, 0.33, 0.40]; % chest box: depth, width, height (waist to the shoulder line; the sleeve tops stay at 0.45)
+G.bowPivot_m          = [0.085, 0, 0.33];   % the bow turns the head/neck about this point (video 27 Nov: "near chest height"). x +0.085: the head sits 8.5 cm in front of the shoulder axles, FITTED so the fingertips touch the visor glass in the 30 Nov video (its rest frame suggests 6-9 cm); was 0, ESTIMATE
 G.headCentreAbovePivot_m = 0.27;            % video: the pivot is about one head height below the head centre
 G.headRadii_m         = [0.105, 0.095, 0.125];
 G.climbShaft_m        = [-0.145, 0.12, 0.25];  % climb gearbox output shaft (back of the torso), axis = world Y
@@ -72,7 +82,8 @@ P.sm.geom = G;
 
 R = P.right;                     % lengths, masses and frictions: plant_params (photo + fitted; kg T100-DEPENDENT), no overrides
 assert(abs(R.upperLength_m - (G.coverTopToElbow_m - G.coverTopAboveAxle_m)) < 1e-9, ...
-    'sm_params: plant_params upperLength_m is not the photo value 0.33 - 0.05 m');
+    'sm_params: plant_params upperLength_m (%.4f m) is not coverTopToElbow_m - coverTopAboveAxle_m = %.2f - %.3f m', ...
+    R.upperLength_m, G.coverTopToElbow_m, G.coverTopAboveAxle_m);
 % Forearm group = tube (+ wrist servo D8 inside its end) + hand. Its total
 % mass is plant_params' foreMass_kg (T100-DEPENDENT: fitted g x datasheet T100, split by phi ESTIMATE). Split (ESTIMATE, the same split
 % plant_params' foreCom_m / foreLength_m were computed with):
@@ -146,17 +157,31 @@ K = AlzonaPlant.motorConstants(P);
 P.smx.right   = jointNumbers(P, P.right, K, N);
 P.smx.climb   = jointNumbers(P, P.climb, K, N);
 S = P.servo;
-P.smx.servo = struct('minUs', S.minUs, 'centerUs', S.centerUs, 'maxUs', S.maxUs, ...
-    'range_deg', S.range_deg, ...
+% each servo's own pulse scale, in the order D26, D8, D27 (AlzonaPlant.servoScale)
+sc = cellfun(@(n) AlzonaPlant.servoScale(S, n), {'d26', 'd8', 'd27'});
+fz = cellfun(@(n) double(AlzonaPlant.servoFrozen(S, n)), {'d26', 'd8', 'd27'});
+P.smx.servo = struct('minUs', [sc.minUs], 'centerUs', [sc.centerUs], 'maxUs', [sc.maxUs], ...
+    'range_deg', [sc.range_deg], 'frozen', fz, ...
     'rate_dps', 60 / S.speed_s_per60 * (S.supply_V / S.ratedVoltage_V), ...   % no-load speed at the real supply
     'stall_Nm', S.stallTorque_Nm * (S.supply_V / S.ratedVoltage_V), ...
     'tau_s', S.timeConstant_s, 'elbowLoad', double(S.elbowLoad), ...
     'foreMass_kg', P.right.foreMass_kg, 'foreCom_m', P.right.foreCom_m, ...
     'elbowPlane_deg', P.right.elbowPlane_deg, 'bendSign', P.right.elbowBendSign, ...
-    'straight_deg', usToDeg(P.right.elbowStraight_us, S), 'g', P.gravity_mps2);
-P.smx.servoInit_deg = [usToDeg(S.initialUs.d26, S), usToDeg(S.initialUs.d8, S), usToDeg(S.initialUs.d27, S)];
+    'straight_deg', AlzonaPlant.servoUsToDeg(P.right.elbowStraight_us, S, 'd26'), 'g', P.gravity_mps2, ...
+    'armScale', P.right.armAngleScale);   % real arm deg per gearbox-output deg (the elbow load uses the REAL arm angle)
+P.smx.servoInit_deg = [AlzonaPlant.servoUsToDeg(S.initialUs.d26, S, 'd26'), ...
+    AlzonaPlant.servoUsToDeg(S.initialUs.d8, S, 'd8'), AlzonaPlant.servoUsToDeg(S.initialUs.d27, S, 'd27')];
+% CLIMB NOT CONNECTED (plant_params climb.connected = false, 1 Dec 2026: the
+% team left the climb unplugged on purpose for the 30 Nov video and the 1 Dec
+% manos): its motor gets no current (enabled 0, as AlzonaPlant) and draws
+% nothing from the battery (an open circuit: Rc = Inf in the battery share).
+% Its ENCODER is cut at the Arduino's pins by simulink/sim_alzona_twin.m
+% (option climbConnected), because the Simscape Sensors block always counts.
+climbConnected = ~isfield(P.climb, 'connected') || logical(P.climb.connected);
+P.smx.climb.enabled = double(P.driver.enabled && climbConnected);
+RcBattery = P.smx.climb.R;  if ~climbConnected, RcBattery = Inf; end
 P.smx.battery = struct('Vbatt', P.battery.voltage_V, 'Rint', P.battery.internalR_ohm, ...
-    'Rr', P.smx.right.R, 'Rc', P.smx.climb.R, 'Ke', K.Ke_Vs_rad, ...
+    'Rr', P.smx.right.R, 'Rc', RcBattery, 'Ke', K.Ke_Vs_rad, ...
     'Nr', P.right.ratio, 'Nc', P.climb.ratio, 'wr', P.right.motorWiring, 'wc', P.climb.motorWiring);
 % Gravity on the climb at its output shaft (+ pulls DOWN), as a table over
 % the climb angle: constant unless plant_params gives gravityTorqueFcn.
@@ -194,7 +219,3 @@ s.blendW = N.gearBlend_W;
 s.enabled = double(P.driver.enabled);
 end
 
-function deg = usToDeg(us, S)
-% Same as AlzonaPlant.servoUsToDeg: 500..2500 us = 270 deg, 0 = 1500 us.
-deg = (us - S.centerUs) * S.range_deg / (S.maxUs - S.minUs);
-end

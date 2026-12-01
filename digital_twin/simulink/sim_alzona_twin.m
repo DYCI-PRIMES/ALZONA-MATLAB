@@ -11,6 +11,15 @@ function out = sim_alzona_twin(opts)
 %     encoderDead       false         true = the climb encoder sends no counts from
 %                                     power-on (every bow of 27 Nov); a number = dead
 %                                     from that time (s) on
+%     climbConnected    true          false = the climb is NOT CONNECTED, as the
+%                                     team left it on purpose for the 30 Nov video
+%                                     and the 1 Dec 2026 manos: its motor gets no
+%                                     current (the model workspace's smP is
+%                                     replaced by sm_params(pp) with plant_params
+%                                     climb.connected = false: smx.climb.enabled 0,
+%                                     no battery current) and the Arduino reads
+%                                     no climb counts (held at 0 from power-on,
+%                                     like encoderDead = true). The head stays still.
 %     fixClimbOverflow  false         true = the proposed line-827 fix
 %     label             "mano"        a name for this run
 %
@@ -34,7 +43,7 @@ function out = sim_alzona_twin(opts)
 
 if nargin < 1, opts = struct(); end
 o = struct('duration_s', 50, 'commands', {{1.0, "mano"}}, 'encoderDead', false, ...
-    'fixClimbOverflow', false, 'label', "mano");
+    'fixClimbOverflow', false, 'label', "mano", 'climbConnected', true);
 f = fieldnames(opts);
 for i = 1:numel(f)
     if ~isfield(o, f{i})
@@ -67,11 +76,20 @@ elseif islogical(d)
 else
     deadFrom = round(double(d) * 1000);
 end
+o.climbConnected = logical(o.climbConnected);
+if ~o.climbConnected
+    deadFrom = 0;                                   % no encoder cable: the Arduino reads 0 counts from power-on
+end
 
 in = Simulink.SimulationInput(mdl);
 in = in.setVariable('twinCmd', cmd, 'Workspace', mdl);
 in = in.setVariable('twinClimbEncDeadFrom_ms', deadFrom, 'Workspace', mdl);
 in = in.setVariable('FIX_CLIMB_OVERFLOW', logical(o.fixClimbOverflow), 'Workspace', mdl);
+if ~o.climbConnected                                % the plant's numbers with the climb motor unplugged
+    ppU = plant_params();
+    ppU.climb.connected = false;
+    in = in.setVariable('smP', sm_params(ppU), 'Workspace', mdl);
+end
 % passes 0 .. duration-1 ms, like run_twin
 in = in.setModelParameter('StopTime', sprintf('%.4f', o.duration_s - 0.001));
 % (In "matlab -batch" Simscape warns once that it cannot open its 3D

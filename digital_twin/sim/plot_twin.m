@@ -74,12 +74,23 @@ yl = padLimits([ts.armAngle_deg; ts.armTarget_deg; 0; 125]);
 bands(ax1, t, ts.sidePhase, sideNames, yl, col, true);
 hA = plot(ax1, t, ts.armAngle_deg, '-', 'Color', col.arm, 'LineWidth', 2);
 hT = plot(ax1, t, ts.armTarget_deg, '--', 'Color', col.ink2, 'LineWidth', 1.2);
+hR = [];
+if isfield(ts, 'armReal_deg') && any(abs(ts.armReal_deg - ts.armAngle_deg) > 1e-9)
+    % the REAL arm angle = armAngleScale x the gearbox angle (plant_params, 1 Dec 2026)
+    hR = plot(ax1, t, ts.armReal_deg, ':', 'Color', col.arm, 'LineWidth', 1.8);
+end
 yline(ax1, out.info.manoTarget_deg, ':', 'Color', col.ref, 'LineWidth', 1, ...
     'HandleVisibility', 'off');
 ylabel(ax1, {'shoulder angle (deg)', '0 = hanging down'});
 title(ax1, 'Right shoulder', 'FontWeight', 'normal', 'Color', col.ink);
-legend(ax1, [hA hT], {'real angle (plant)', 'firmware target (posTarget)'}, ...
-    'Location', 'northeast', 'Box', 'off');
+if isempty(hR)
+    legend(ax1, [hA hT], {'real angle (plant)', 'firmware target (posTarget)'}, ...
+        'Location', 'northeast', 'Box', 'off');
+else
+    legend(ax1, [hA hT hR], {'gearbox output = the firmware''s degrees (plant)', 'firmware target (posTarget)', ...
+        sprintf('REAL arm angle (x armAngleScale %.2f, ESTIMATE)', out.plantParams.right.armAngleScale)}, ...
+        'Location', 'northeast', 'Box', 'off');
+end
 
 % ---- 2. duties ------------------------------------------------------------
 ax2 = nexttile(tl);
@@ -136,7 +147,7 @@ e1 = plot(ax4, t, ts.d26Cmd_deg, '--', 'Color', col.elbow, 'LineWidth', 1.2);
 e2 = plot(ax4, t, ts.d26_deg, '-', 'Color', col.elbow, 'LineWidth', 2);
 w1 = plot(ax4, t, ts.d8Cmd_deg, '--', 'Color', col.wrist, 'LineWidth', 1.2);
 w2 = plot(ax4, t, ts.d8_deg, '-', 'Color', col.wrist, 'LineWidth', 2);
-ylabel(ax4, {'servo angle (deg)', '0 = 1500 us'});
+ylabel(ax4, {'servo angle (deg)', '0 = centre pulse'});
 xlabel(ax4, 'time (s)');
 title(ax4, 'Elbow D26 and wrist D8 (D27 stays at 1472 us)', 'FontWeight', 'normal', 'Color', col.ink);
 legend(ax4, [e2 e1 w2 w1], {'elbow D26 real', 'elbow D26 asked', 'wrist D8 real', 'wrist D8 asked'}, ...
@@ -227,5 +238,9 @@ function s = encoderText(out)
 s = "";
 if isfield(out.info, 'encoderDeadFrom_s') && isfinite(out.info.encoderDeadFrom_s)
     s = sprintf('Climb encoder DEAD from t = %g s (it sends no counts).  ', out.info.encoderDeadFrom_s);
+end
+% run_twin option climbConnected = false (1 Dec 2026): motor and encoder unplugged
+if isfield(out.info, 'climbConnected') && ~out.info.climbConnected
+    s = s + "Climb not connected (team, on purpose): no climb motor torque, no climb counts.  ";
 end
 end

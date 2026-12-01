@@ -4,9 +4,12 @@ function X = fit_cad_crosscheck()
 %
 %   WHAT IT COMPARES
 %   The arm fit (sim/fit_arm.m) can only measure the arm's gravity torque
-%   RELATIVE to the motor: g = 22 % (22-25 %) of T100, the shoulder torque at
-%   100 % duty. With the DATASHEET motor model (T100 = 1.85 N*m at 12 V) that
-%   is a "mass x centre-of-mass distance" of only 0.042-0.047 kg*m.
+%   RELATIVE to the motor: g, in % of T100, the shoulder torque at 100 %
+%   duty (read from results/fit_arm_result.mat: 26 %, one grid point, since
+%   the fit of 1 Dec 2026 with armAngleScale 0.76; 22 %, range 22-25 %, on
+%   28 Nov). With the DATASHEET motor model (T100 = 1.85 N*m at 12 V) that
+%   is a "mass x centre-of-mass distance" of only 0.0645 kg*m (0.042-0.047
+%   on 28 Nov, without the scale).
 %   Here the same quantity is estimated from the real parts instead:
 %     - the printed parts of ONE right arm, from cad/parts/parts.csv (the
 %       team's STL files; volume of each closed mesh) and their surface area
@@ -17,13 +20,17 @@ function X = fit_cad_crosscheck()
 %                nozzle) and no infill: 1.24 x min(volume, area x 0.8 mm)
 %         TYP  = 1.2 mm skin + 20 % infill (a common slicer default)
 %         HIGH = solid: 1.24 x volume
-%     - the servos on the arm: REV Smart Robot Servo REV-41-1097 = 2.05 oz
-%       = 58 g (REV datasheet, docs.revrobotics.com, read 28 Nov 2026) for
-%       the elbow D26; D8 and D27 are of UNKNOWN model (spec open question
-%       21): a TYPICAL standard-size servo, 40-60 g;
+%     - the servos on the arm: the elbow D26 broke on 24 Nov and its
+%       replacement's model is NOT known (the twin models it as a standard
+%       180-deg hobby servo since 1 Dec 2026): 55-58 g, from a typical
+%       MG996R-class hobby servo (55 g) to the REV Smart Robot Servo
+%       REV-41-1097 (2.05 oz = 58 g, REV datasheet, read 28 Nov 2026), which
+%       D26 was until 24 Nov; D8 and D27 are of UNKNOWN model (spec open
+%       question 21): a TYPICAL standard-size servo, 40-60 g;
 %     - each item's distance from the shoulder axle along the straight arm:
-%       ESTIMATES from the photo lengths in plant_params (upper arm 0.28 m,
-%       forearm tube 0.20 m, hand 0.10 m) and the part sizes.
+%       ESTIMATES from the lengths in plant_params (upper arm 0.196 m since
+%       1 Dec 2026 = 33 cm photo - 13.4 cm fitted to the 30 Nov video, was
+%       0.28 m; forearm tube 0.20 m, hand 0.10 m) and the part sizes.
 %   NOT counted (no STL yet, or not on the arm): the beige shoulder cover /
 %   sleeve of the upper arm (comes with the upper-body STL), screws, servo
 %   horns, wires, bearings, any metal hub; the LEFT hand (p09: other arm);
@@ -61,12 +68,12 @@ end
 
 % ---------------- 2) which parts belong to ONE right arm, and where
 % distance from the shoulder axle, straight arm, metres: [low nominal high]
-L1 = P.right.upperLength_m;                  % 0.28 m shoulder -> elbow axle (photo)
+L1 = P.right.upperLength_m;                  % 0.196 m shoulder -> elbow axle (photo 33 cm - 13.4 cm, fitted to the 30 Nov video; was 0.28)
 A = "arm_wrist_hand_ALL.stl";  E = "elbow_cover_v3_ALL.stl";
 % file, part numbers, name, tier, why, distance [lo nom hi]
 items = {
     A, 10,     "right hand (solid model, 159 mm)", "placed", ...
-        "the right hand (p09 is the mirror LEFT hand: other arm, not counted). ASSUMPTION: the team said the hands' STLs come later - not known this solid-model hand was on the arm on 24-26 Nov; without it the LOW total is 0.063 kg*m", L1 + [0.20 0.25 0.29]
+        "the right hand (p09 is the mirror LEFT hand: other arm, not counted). ASSUMPTION: the team said the hands' STLs come later - not known this solid-model hand was on the arm on 24-26 Nov; the VARIANT rows below leave it out", L1 + [0.20 0.25 0.29]
     A, [1 4],  "forearm tube, 2 halves (204 + 170 deg of a 75 mm tube)", "placed", ...
         "drawn on the arm in alzona_look (the white forearm)", L1 + [0.06 0.10 0.13]
     A, [5 6],  "elbow fork (clevis), 2 halves", "placed", ...
@@ -76,14 +83,14 @@ items = {
     E, [3 4],  "elbow axle caps, 2", "placed", ...
         "drawn on the arm, both ends of the elbow axle", L1 + [-0.01 0 0.01]
     A, [2 3],  "upper-arm half shells around servo D27, 2", "probable", ...
-        "same print bed, identical halves of 88 mm (fits the upper arm); not drawn: place inside the sleeve unclear", [0.05 0.12 0.23]
+        "same print bed, identical halves of 88 mm (fits the upper arm); not drawn: place inside the sleeve unclear", [0.05 0.12 min(0.23, L1)]
     A, [7 8],  "wrist housing halves (one with a servo block), 2", "probable", ...
         "same print bed; the servo block fits the wrist servo D8; not drawn: place unclear", L1 + [0.14 0.17 0.20]
     A, [11 12], "wrist discs (servo-horn clamp + end plate), 2", "probable", ...
         "same print bed, 64 mm discs at the wrist turn; not drawn: hidden", L1 + [0.17 0.19 0.21]
     };
 servos = {
-    "servo D26 (elbow): REV Smart Robot Servo REV-41-1097", [58.1 58.1 58.1], "DATASHEET (REV: 2.05 oz)", ...
+    "servo D26 (elbow): replaced after 24 Nov, model unknown (until 24 Nov a REV Smart Robot Servo REV-41-1097)", [55 55 58.1], "TYPICAL MG996R-class hobby servo 55 g .. REV SRS DATASHEET 58.1 g (2.05 oz)", ...
         "on the upper arm near the elbow (plant_params: upper arm incl. D26)", L1 + [-0.06 -0.03 0]
     "servo D8 (wrist): model unknown", [40 50 60], "TYPICAL standard-size servo (REV SRS = 58 g)", ...
         "inside the end of the forearm (plant_params: forearm + D8 + hand)", L1 + [0.15 0.18 0.20]
@@ -127,8 +134,10 @@ T = table(item, tier, vol, ar, mLo, mTy, mHi, dLo, dNo, dHi, MLo, MTy, MHi, why,
 % ---------------- 3) totals and the comparison with the fit
 F = load(fullfile(resDir, 'fit_arm_result.mat'), 'F');  F = F.F;
 T100 = F.T100_Nm;                                   % 1.849 N*m: datasheet motor, 12 V, 18.93:1, 0.97^2
-gFit = [F.range.g_pct(1), F.best.g_pct, F.range.g_pct(2)] / 100;   % 0.22 0.22 0.25
-MtFit = gFit * T100 / gN;                           % kg*m with the datasheet T100
+gFit = [F.range.g_pct(1), F.best.g_pct, F.range.g_pct(2)] / 100;   % [lowest best highest] fitted g (1 Dec 2026: 0.26 0.26 0.26; 28 Nov: 0.22 0.22 0.25)
+gTxt = sprintf('g = %g %%, range %g-%g %%', 100 * gFit(2), 100 * gFit(1), 100 * gFit(3));
+ks = 1;  if isfield(P.right, 'armAngleScale'), ks = P.right.armAngleScale; end   % real arm deg per firmware deg (plant_params, 1 Dec 2026)
+MtFit = gFit * T100 / (gN * ks);                    % kg*m with the datasheet T100 (the shaft feels the arm's weight x armAngleScale)
 isPlaced = T.tier == "placed";  isProb = T.tier == "probable";  isServo = T.tier == "servo";
 fore = T.dist_nom_m > L1 + 0.005;                   % forearm + wrist + hand (past the elbow axle)
 sumRow = @(sel) [sum(T.mass_lo_g(sel)), sum(T.mass_typ_g(sel)), sum(T.mass_hi_g(sel)), ...
@@ -145,24 +154,45 @@ for k = 1:size(tot, 1)
         "sum of the rows above (no shoulder sleeve, screws, wires, horns; IF all counted parts were on the arm on 24-26 Nov)", ...
         "this file")]; %#ok<AGROW>
 end
-add = [add; mkRow("FIT: arm mass x CoM with the DATASHEET T100 (g = 22 %, range 22-25 %)", "fit", [NaN NaN NaN], ...
+add = [add; mkRow("FIT: arm mass x CoM with the DATASHEET T100 (" + gTxt + ")", "fit", [NaN NaN NaN], ...
     [NaN NaN NaN], MtFit([1 2 3]), ...
-    sprintf('g x T100 / 9.81, T100 = %.3f N*m (REV-41-1291 at 12 V x 18.93 x 0.97^2); results/fit_summary.csv', T100), ...
+    sprintf('g x T100 / (9.81 x armAngleScale %.2f), T100 = %.3f N*m (REV-41-1291 at 12 V x 18.93 x 0.97^2); results/fit_summary.csv', ks, T100), ...
     "fit_arm: primary runs 1,2,3,5-8,43-54,62,64-66 + direct trace 25 Nov 14:25")];
-add = [add; mkRow("FIT: forearm + D8 + hand mass x its distance from the shoulder (upperLength + foreCom = 0.438 m; plant_params, phi = 0.234 ESTIMATE)", "fit", ...
+add = [add; mkRow(sprintf("FIT: forearm + D8 + hand mass x its distance from the shoulder (upperLength + foreCom = %.3f m; plant_params, phi = %.3g ESTIMATE)", L1 + P.right.foreCom_m, P.right.foreMass_kg * P.right.foreCom_m / (P.right.upperMass_kg * P.right.upperCom_m + P.right.foreMass_kg * (L1 + P.right.foreCom_m))), "fit", ...
     1000 * P.right.foreMass_kg * [1 1 1], [NaN NaN NaN], ...
     P.right.foreMass_kg * (L1 + P.right.foreCom_m) * [1 1 1], "plant_params right.foreMass_kg (T100- and phi-dependent)", ...
     "fit_arm + phi ESTIMATE")];
 sAll = sumRow(isPlaced | isProb | isServo);  sPl = sumRow(isPlaced | isServo);
-% ratio CAD / fit: lowest = smallest CAD (placed, walls only) over the largest fit (25 %)
+% ratio CAD / fit: lowest = smallest CAD (placed, walls only) over the largest fitted g
 ratio = [sPl(4) / MtFit(3), sAll(5) / MtFit(2), sAll(6) / MtFit(1)];
 add = [add; mkRow("RATIO: CAD mass x CoM / fitted mass x CoM", "implication", [NaN NaN NaN], [NaN NaN NaN], ratio, ...
-    "lo = placed parts walls-only vs g 25 %; typ = all parts typical print vs g 22 %; hi = all parts solid vs g 22 %", "this file")];
-% what T100 the arm would need so that g = 22-25 % of it
-T100need = [sPl(4) * gN / gFit(3), sAll(5) * gN / gFit(2), sAll(6) * gN / gFit(1)];
+    sprintf('lo = placed parts walls-only vs the highest fitted g (%g %%); typ = all parts typical print vs the best g (%g %%); hi = all parts solid vs the lowest g (%g %%)', ...
+    100 * gFit(3), 100 * gFit(2), 100 * gFit(1)), "this file")];
+% LOW-case variants (assumptions the data cannot exclude): the solid-model
+% right hand not on the arm; and, besides, D8 and D27 10-g micro servos
+% (D26 stays at its low value). Moments at the LOW distances, as above.
+isHand = startsWith(T.item, "right hand");
+isD8 = startsWith(T.item, "servo D8");  isD27 = startsWith(T.item, "servo D27");
+mMicro = 10;                                        % g, a typical 9-10 g micro servo (ASSUMPTION for this variant)
+loNoHand = sum(T.moment_lo_kgm((isPlaced | isServo) & ~isHand));
+loMicro = loNoHand - sum((T.mass_lo_g(isD8 | isD27) - mMicro) / 1000 .* T.dist_lo_m(isD8 | isD27));
+d26lo = T.mass_lo_g(startsWith(T.item, "servo D26"));
+vNames = ["placed printed parts + 3 servos WITHOUT the right hand (p10)", ...
+    sprintf("placed printed parts + 3 servos without the right hand, D8 and D27 %g-g micro servos (D26 at its low %g g)", mMicro, d26lo)];
+vVal = [loNoHand, loMicro];
+for k = 1:2
+    add = [add; mkRow("VARIANT LOW: " + vNames(k), "variant", [NaN NaN NaN], [NaN NaN NaN], [vVal(k) NaN NaN], ...
+        "kg*m in moment_lo_kgm only (walls only, low distances); ASSUMPTIONS the data cannot exclude", "this file")]; %#ok<AGROW>
+end
+for k = 1:2
+    add = [add; mkRow("RATIO VARIANT LOW: " + vNames(k) + " / fitted mass x CoM", "implication", [NaN NaN NaN], [NaN NaN NaN], ...
+        [vVal(k) / MtFit(3) NaN NaN], sprintf('ratio in moment_lo_kgm only, vs the highest fitted g (%g %%)', 100 * gFit(3)), "this file")]; %#ok<AGROW>
+end
+% what T100 the arm would need so that g is the fitted % of it
+T100need = [sPl(4) * gN * ks / gFit(3), sAll(5) * gN * ks / gFit(2), sAll(6) * gN * ks / gFit(1)];
 add = [add; mkRow("IMPLIED effective T100 (shoulder torque at 100 %, held still) for the CAD arm", "implication", ...
     [NaN NaN NaN], [NaN NaN NaN], T100need, ...
-    sprintf('N*m (column moment_* holds N*m here) = CAD mass x CoM x 9.81 / g; datasheet model %.3f N*m', T100), "this file")];
+    sprintf('N*m (column moment_* holds N*m here) = CAD mass x CoM x 9.81 x armAngleScale %.2f / g; datasheet model %.3f N*m', ks, T100), "this file")];
 add = [add; mkRow("IMPLIED factor on the datasheet torque per % duty", "implication", [NaN NaN NaN], [NaN NaN NaN], ...
     T100need / T100, "IF all counted parts were on the arm and nothing else carried its weight, the twin's kg values are smaller than the real ones by about this factor; g, f, c in % of T100 stay valid either way", ...
     "this file")];
@@ -172,6 +202,8 @@ fprintf('CAD arm (placed+probable+servos): %.0f-%.0f-%.0f g, mass x CoM %.3f-%.3
 fprintf('CAD placed+servos: %.0f-%.0f-%.0f g, %.3f-%.3f-%.3f kg*m\n', sPl(1:6));
 fprintf('fit mass x CoM (datasheet T100): %.4f-%.4f kg*m; ratio %.1f / %.1f / %.1f; T100 needed %.2f / %.2f / %.2f N*m\n', ...
     MtFit(1), MtFit(3), ratio, T100need);
+fprintf('LOW variants: without the hand %.4f kg*m (%.2f x the fit); also D8/D27 %g g: %.4f kg*m (%.2f x)\n', ...
+    loNoHand, loNoHand / MtFit(3), mMicro, loMicro, loMicro / MtFit(3));
 end
 
 

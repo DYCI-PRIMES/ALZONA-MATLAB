@@ -146,12 +146,32 @@ classdef FirmwareReplicaTest < matlab.unittest.TestCase
             % AlzonaFirmware.m and pin the new copy in fw_versions.m. When the
             % waiting version is uploaded, give it its uploadedAt (it then
             % becomes the default).
-            live = string(fw_params('-sha256', fw_versions('liveFile')));
+            % EXPECTED TO FAIL since 1 Dec 2026 (README, section 6): the live
+            % file moved on to team versions the twin does not model. The team
+            % says the robot ran this PC's 7057ae73, then 6e83347e (uploaded
+            % 1 Dec 10:47: 3-s top wait, eased elbow/wrist return), then later
+            % versions of 1 Dec (fd455f35 since 17:13: wheel enable pins
+            % combined, full wheel speed, timed high five, MANO_RETURN_MS
+            % 3000). No upload record pins them, so fw_versions.m does not
+            % list them. The checks below are unchanged; only the message
+            % says more (which file, when it was saved, what the twin models).
+            f = fw_versions('liveFile');
+            live = string(fw_params('-sha256', f));
             V = fw_versions();
             k = find(arrayfun(@(s) startsWith(live, s), V.sha256), 1);
-            if isempty(k), what = "an unknown version"; else, what = "version " + V.id(k) + " (" + V.note(k) + ")"; end
-            msg = sprintf('The live wro_puertorico.ino (%s...) is %s. The twin''s default is %s.', ...
-                extractBefore(live, 9), what, tc.Pdef.fwId);
+            if isempty(k), what = "an unknown version (not in fw/fw_versions.m)"; else, what = "version " + V.id(k) + " (" + V.note(k) + ")"; end
+            team = struct('id', {"6e83347e", "fd455f35"}, 'what', { ...
+                "the team says: uploaded 1 Dec 2026 10:47 (3-s top wait, eased elbow/wrist return)", ...
+                "the team's version of 1 Dec 2026 17:13 (wheel enable pins combined, full wheel speed, timed high five, MANO_RETURN_MS 3000)"});
+            known = arrayfun(@(t) startsWith(live, t.id), team);
+            if any(known), what = what + ", " + team(known).what + ", not modelled by the twin"; end
+            d = dir(f);
+            saved = "?";  if ~isempty(d), saved = string(datetime(d.datenum, 'ConvertFrom', 'datenum', 'Format', 'yyyy-MM-dd HH:mm')); end
+            msg = sprintf(['TRIPWIRE (README section 6: an EXPECTED failure while the team''s firmware is not final). ' ...
+                'The live %s (%s..., saved %s) is %s. The twin models %s; its default is %s. ' ...
+                'To clear it: pin the final .ino in spec/firmware/, port its changes to fw/AlzonaFirmware.m ' ...
+                '(and the Stateflow chart) and add it to fw/fw_versions.m.'], ...
+                f, extractBefore(live, 9), saved, what, strjoin(V.id(V.supported), ", "), tc.Pdef.fwId);
             tc.assertNotEmpty(k, msg);
             tc.verifyEqual(V.sha256(k), live, msg);                     % the whole hash, not just its start
             tc.verifyTrue(V.supported(k), msg);

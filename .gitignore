@@ -25,3 +25,7 @@ __pycache__/
 #    video_climb_track.csv/.png, video_climb_events.csv
 digital_twin/cad/original/
 digital_twin/data/video/
+
+# Award report: working drafts and the local HTML print (it has file:/// paths)
+report/drafts/
+report/*.html

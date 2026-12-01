@@ -22,10 +22,12 @@ classdef FitPastTestsTest < matlab.unittest.TestCase
     properties (Constant)
         BAND = 0.04                  % +- battery factor band of the arm fit (fit_summary.csv)
         % secondary runs the fitted twin does not explain (fit_arm_runs.csv,
-        % explained_in_band = 0): all 8 have the elbow moving in the rise; 6
-        % are real stalls (group C) the twin finishes, 60 and 92 are normal
-        % runs it times wrong. The elbow geometry is an ESTIMATE.
-        SECONDARY_MISSES = [60 70 71 92 95 96 97 98]
+        % explained_in_band = 0): all 7 have the elbow moving in the rise; 6
+        % are real stalls (group C) the twin finishes, 92 is a normal run it
+        % times wrong. The elbow's size and the arm-angle scale are
+        % ESTIMATES. (Fit of 1 Dec 2026 with armAngleScale 0.76: 21 of 28;
+        % on 28 Nov, scale 1 and the elbow bent back, run 60 was missed too.)
+        SECONDARY_MISSES = [70 71 92 95 96 97 98]
         CLIMB_TOL_S = 0.05           % s, on top of the 50 ms telemetry window
         % bows whose RETURN (BOTTOM closes after the +5 % push) the fit does
         % not explain: run 8 came back in 0.55-0.60 s, the fastest of 8-11
@@ -86,11 +88,12 @@ classdef FitPastTestsTest < matlab.unittest.TestCase
 
         function fitResultFilesHoldTheReportedCounts(tc)
             % The numbers the report quotes, read back from the result files:
-            % arm 23/23 primary + 20/28 secondary runs; bow 13/14 runs.
+            % arm 23/23 primary + 21/28 secondary runs (20/28 until the refit
+            % of 1 Dec 2026); bow 13/14 runs.
             A = readtable(fullfile(tc.root, 'results', 'fit_arm_runs.csv'), 'TextType', 'string');
             prim = A.use == "primary";  sec = A.use == "secondary";
             tc.verifyEqual([nnz(prim), nnz(A.explained_in_band(prim) == 1)], [23 23], 'primary runs');
-            tc.verifyEqual([nnz(sec), nnz(A.explained_in_band(sec) == 1)], [28 20], 'secondary runs');
+            tc.verifyEqual([nnz(sec), nnz(A.explained_in_band(sec) == 1)], [28 21], 'secondary runs');
             tc.verifyEqual(sort(A.run(sec & A.explained_in_band ~= 1)).', tc.SECONDARY_MISSES);
             F = tc.climbFit;
             tc.verifyEqual(height(F), 14);
@@ -229,12 +232,17 @@ end
 % =====================================================================
 function a = armPercent(P)
 % g, f, c in % of T100 and the forearm share phi, from plant_params.
+% g is the arm's gravity torque at the gearbox output with the arm REALLY
+% horizontal: the arm's weight reaches the shaft x armAngleScale (plant_params,
+% 1 Dec 2026; with the scale 1 of 28-30 Nov this is the old formula).
 K = AlzonaPlant.motorConstants(P);
 R = P.right;
 eta = P.gear.stageEfficiency ^ R.stages;
 T100 = eta * R.ratio * K.Kt_Nm_A * P.battery.voltage_V / (K.R_ohm + P.driver.pathR_ohm + P.driver.wireR_ohm);
 M = R.upperMass_kg * R.upperCom_m + R.foreMass_kg * (R.upperLength_m + R.foreCom_m);
-G0 = P.gravity_mps2 * M;
+ks = 1;
+if isfield(R, 'armAngleScale'), ks = R.armAngleScale; end
+G0 = P.gravity_mps2 * ks * M;
 a.g_pct = 100 * G0 / T100;
 a.f_pct = 100 * R.stiction_Nm / T100;
 a.c_pct = 100 * R.coulomb_Nm / T100;

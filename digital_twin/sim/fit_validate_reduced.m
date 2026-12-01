@@ -1,6 +1,7 @@
 function V = fit_validate_reduced(cands, opts)
 %FIT_VALIDATE_REDUCED  Check the reduced mano model against the FULL twin before the fit trusts it.
-%   V = fit_validate_reduced()              3 firmware versions x 4 candidate arms
+%   V = fit_validate_reduced()              3 firmware versions x 8 candidate arms
+%                                           (incl. the fitted point 26 / 12 / 9 %)
 %   V = fit_validate_reduced(cands, opts)   cands: table g_pct f_pct c_pct s phi
 %
 %   For each supported firmware that has the mano with the elbow
@@ -25,11 +26,15 @@ if ~isfield(opts, 'duration_s'), opts.duration_s = 38; end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root, 'fw'), fullfile(root, 'plant'), fullfile(root, 'sim'));
 if nargin < 1 || isempty(cands)
-    % one that sticks in the slow descent, two in the fitted region, one that stalls in the rise,
-    % then the FITTED point (g 22, f 12, c 12) and the other corner of the
-    % feasible set (25, 14, 10.5), each at battery factor 1.00 and 0.96
-    cands = table([22; 26; 30; 36; 22; 22; 25; 25], [12; 14; 16; 16; 12; 12; 14; 14], ...
-        [0; 7; 12; 8; 12; 12; 10.5; 10.5], [1; 1; 1; 1; 1; 0.96; 1; 0.96], 0.234 * ones(8, 1), ...
+    % one that sticks in the slow descent, one near the fit, two that stall
+    % in the rise; then the FITTED point of 1 Dec 2026 (g 26, f 12, c 9 %,
+    % with armAngleScale 0.76: the only feasible grid point) at battery
+    % factor 1.00 and at both ends of the fit's band (0.96, 1.04); and the
+    % fitted point of 28 Nov (22, 12, 12; scale 1 then, here with the scale).
+    % (Until 1 Dec 2026 16:08 the default list had the 28 Nov fit as "the
+    % fitted point" and no row at 26 / 12 / 9.)
+    cands = table([22; 26; 30; 36; 26; 26; 26; 22], [12; 14; 16; 16; 12; 12; 12; 12], ...
+        [0; 7; 12; 8; 9; 9; 9; 12], [1; 1; 1; 1; 1; 0.96; 1.04; 1], 0.234 * ones(8, 1), ...
         'VariableNames', {'g_pct', 'f_pct', 'c_pct', 's', 'phi'});
 end
 versions = ["a028a41b", "fab7a083", "2282fbf3"];

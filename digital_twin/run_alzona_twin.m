@@ -66,11 +66,17 @@ fig = figure('Name', "ALZONA joined twin - " + what, 'Position', [80 80 1100 800
     'Visible', matlab.lang.OnOffSwitchState(usejava('desktop')));
 theme(fig, "light");
 tl = tiledlayout(fig, 4, 1, 'TileSpacing', 'compact');
-title(tl, "ALZONA joined twin (Stateflow firmware + Simscape plant): " + what);
+encTxt = "climb encoder working";  if opts.encoderDead, encTxt = "climb encoder dead"; end
+title(tl, "ALZONA joined twin (Stateflow firmware + Simscape plant): " + what + " (" + encTxt + ")");
 ax = nexttile(tl);
 plot(ax, ts.t_s, ts.armAngle_deg, 'LineWidth', 1.5); hold(ax, 'on');
 plot(ax, ts.t_s, ts.armTarget_deg, '--');
-ylabel(ax, 'arm (deg)'); legend(ax, {'real angle', 'firmware target'}, 'Location', 'best'); grid(ax, 'on');
+% 1 Dec 2026: armAngle_deg is the gearbox output = the firmware's (encoder)
+% degrees; the arm itself turns armAngleScale (plant_params, ESTIMATE) of that
+pp = plant_params();  ks = pp.right.armAngleScale;
+plot(ax, ts.t_s, ks * ts.armAngle_deg, ':', 'LineWidth', 1.5);
+ylabel(ax, 'arm (deg)'); grid(ax, 'on');
+legend(ax, {'arm, encoder (firmware deg)', 'firmware target', sprintf('real arm = %.2f x encoder (ESTIMATE)', ks)}, 'Location', 'best');
 ax = nexttile(tl);
 plot(ax, ts.t_s, ts.climbAngle_deg, 'LineWidth', 1.5); hold(ax, 'on');
 plot(ax, ts.t_s, 10 * ts.bow_deg, '--');

@@ -1,13 +1,13 @@
 profile,signal,unit,rms_diff,max_abs_diff,max_abs_value,note
-shoulder,shoulder angle,deg,0.0959876526506581,0.253774135261608,434.043250174161,
-shoulder,shoulder speed,deg/s,0.30547063814992,0.993746518404997,556.292110993286,
-shoulder,shoulder motor current,A,0.00206822497777627,0.0859122222115705,3.7614323792231,
-shoulder,shoulder encoder,count,0.284927645635432,1,639,
+shoulder,shoulder angle,deg,0.103877217557265,0.283253968169333,537.941741780283,
+shoulder,shoulder speed,deg/s,0.332975000397801,1.2414142362095,543.891996704795,
+shoulder,shoulder motor current,A,0.00214886466050382,0.0862955751934122,3.75136336596311,
+shoulder,shoulder encoder,count,0.258043954905879,1,792,
 shoulder,climb shaft angle,deg,0.0238395761224375,0.0240400395425091,2.44,
 shoulder,climb shaft speed,deg/s,0.0306619449250476,0.293793066175675,0,
 shoulder,climb motor current,A,0.000374382439520376,0.00358387976586616,0,
 shoulder,climb encoder,count,0,0,0,
-shoulder,elbow servo D26 angle,deg,0,0,73.44,
+shoulder,elbow servo D26 angle,deg,0,0,50.0431034482759,
 shoulder,wrist servo D8 angle,deg,0,0,3.78,
 shoulder,servo D27 angle,deg,0,0,3.78,
 shoulder,battery voltage,V,0,0,12,
@@ -15,24 +15,24 @@ shoulder,topPressed (ms different),ms,NaN,0,1,changes at MATLAB [] s / Simscape 
 shoulder,bottomPressed (ms different),ms,NaN,0,1,changes at MATLAB [] s / Simscape [] s
 shoulder,elbow bend (joint),deg,0,0,0,Simscape joint lags the servo by the 1 ms motion filter
 shoulder,bow vs linkage formula,deg,3.11805080943324e-06,2.98883393597413e-05,0.00116834592176594,bow joint follows linkRatio x climb (1 ms filter + 1 step memory)
-shoulder,palm position: MATLAB sm_fk vs Simscape sensor,m,3.76973251021938e-16,7.0216669371534e-16,NaN,render_alzona_sm uses sm_fk: this shows its kinematics = Simscape's
-servo,shoulder angle,deg,2.08898913004697,3.95758339740874,57.0051747015665,
-servo,shoulder speed,deg/s,4.17524346218407,17.602017784358,78.6270256771266,
-servo,shoulder motor current,A,0.0175358460905278,0.0740922021601533,1.84904416611734,
-servo,shoulder encoder,count,3.01135209994054,6,84,
+shoulder,palm position: MATLAB sm_fk vs Simscape sensor,m,3.37289420283074e-16,1.15429913097762e-15,NaN,render_alzona_sm uses sm_fk: this shows its kinematics = Simscape's
+servo,shoulder angle,deg,6.18720115931408,11.9230257343043,44.626399646323,
+servo,shoulder speed,deg/s,3.88190720008634,15.6016935349109,117.558375827974,
+servo,shoulder motor current,A,0.0162848999263604,0.0650584629626207,1.84904416611734,
+servo,shoulder encoder,count,8.8756071876594,17,66,
 servo,climb shaft angle,deg,0.0239149374169726,0.0240400395425091,2.44,
 servo,climb shaft speed,deg/s,0.0242413047476409,0.293793066175675,0,
 servo,climb motor current,A,0.00029598640369238,0.00358387976586616,0,
 servo,climb encoder,count,0,0,0,
-servo,elbow servo D26 angle,deg,0.00444877440564869,0.0718828783284202,73.44,
+servo,elbow servo D26 angle,deg,0.00319595862474873,0.0516399987991534,50.0431034482759,
 servo,wrist servo D8 angle,deg,0.000814693489302659,0.00848277761493171,79.7849999999999,
 servo,servo D27 angle,deg,0,0,3.78,
 servo,battery voltage,V,0,0,12,
 servo,topPressed (ms different),ms,NaN,0,1,changes at MATLAB [] s / Simscape [] s
 servo,bottomPressed (ms different),ms,NaN,0,1,changes at MATLAB [] s / Simscape [] s
-servo,elbow bend (joint),deg,0.0724096902742499,0.187908664875309,111.374995652693,Simscape joint lags the servo by the 1 ms motion filter
+servo,elbow bend (joint),deg,0.0520184556567868,0.134991856950663,80.0107727390034,Simscape joint lags the servo by the 1 ms motion filter
 servo,bow vs linkage formula,deg,2.46512803003419e-06,2.98883393597413e-05,0.00116834592176594,bow joint follows linkRatio x climb (1 ms filter + 1 step memory)
-servo,palm position: MATLAB sm_fk vs Simscape sensor,m,8.74619552545862e-17,2.77555756156289e-16,NaN,render_alzona_sm uses sm_fk: this shows its kinematics = Simscape's
+servo,palm position: MATLAB sm_fk vs Simscape sensor,m,7.50388951463409e-17,2.29298686175415e-16,NaN,render_alzona_sm uses sm_fk: this shows its kinematics = Simscape's
 climb,shoulder angle,deg,0,0,0,
 climb,shoulder speed,deg/s,0,0,0,
 climb,shoulder motor current,A,0,0,0,
@@ -41,7 +41,7 @@ climb,climb shaft angle,deg,0.107045197191625,0.188582166645972,360,
 climb,climb shaft speed,deg/s,1.92166082540978,155.187278906313,176.44914173694,
 climb,climb motor current,A,0.0172061770569183,1.10375017525163,2.94166117336849,
 climb,climb encoder,count,0.554036234484311,1,1546,
-climb,elbow servo D26 angle,deg,0,0,73.44,
+climb,elbow servo D26 angle,deg,0,0,50.0431034482759,
 climb,wrist servo D8 angle,deg,0,0,3.78,
 climb,servo D27 angle,deg,0,0,3.78,
 climb,battery voltage,V,0,0,12,

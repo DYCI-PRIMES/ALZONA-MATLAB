@@ -21,7 +21,10 @@ function R = fit_mano_reduced(spec, par, P, opts)
 %         sweepMs, wristUp_s
 %   par   candidate arms, column vectors of the same length N:
 %         g_pct  gravity torque of the arm held HORIZONTAL with the elbow
-%                straight, in % of the motor's 100 % stall torque at 12 V
+%                straight, in % of the motor's 100 % stall torque at 12 V,
+%                both at the gearbox output (since 1 Dec 2026 the arm is
+%                really horizontal at a firmware angle of 90/armAngleScale:
+%                P.right.armAngleScale, plant_params)
 %         f_pct  break-away (static) friction, same unit
 %         c_pct  sliding (Coulomb) friction, same unit (<= f_pct)
 %         s      battery factor: the drivers get s * 12 V (s = 1: 12 V)
@@ -90,8 +93,10 @@ Jrot = P.motor.rotorInertia_kgm2 * Nr^2;
 bv = Rr.viscous_Nms;
 L1 = Rr.upperLength_m;  c1 = Rr.upperCom_m;  c2 = Rr.foreCom_m;  Lf = Rr.foreLength_m;
 cr = cosd(Rr.elbowPlane_deg);
+ks = 1;                                     % real arm deg per gearbox-output (firmware) deg, as AlzonaPlant.step
+if isfield(Rr, 'armAngleScale'), ks = Rr.armAngleScale; end
 Sv = P.servo;
-straight = AlzonaPlant.servoUsToDeg(Rr.elbowStraight_us, Sv);
+straight = AlzonaPlant.servoUsToDeg(Rr.elbowStraight_us, Sv, 'd26');   % the elbow servo's own pulse scale (AlzonaPlant.servoScale)
 srvRate = 60 / Sv.speed_s_per60 * (Sv.supply_V / Sv.ratedVoltage_V);   % deg/s, no load
 
 % ---------------- candidates
@@ -102,7 +107,7 @@ Tc = par.c_pct(:) / 100 * T100;
 Ts = max(Ts, Tc);
 s  = par.s(:) .* ones(N, 1);
 phi = par.phi(:) .* ones(N, 1);
-Mt = G0 / g;                                % kg*m, mass x distance of the whole arm (straight)
+Mt = G0 / (g * ks);                         % kg*m, mass x distance of the whole arm (straight); the shaft feels it x ks
 A = (1 - phi) .* Mt;                        % m1*c1 + m2*L1 (does not change with the bend)
 B = phi .* Mt;                              % m2*c2 (the forearm's own moment about the elbow)
 m2 = B / c2;
@@ -141,7 +146,7 @@ outcome = zeros(N, 1);  tStop = NaN(N, 1);  tRampEnd = NaN(N, 1);
 elbPos = zeros(N, 1);                       % write-steps away from rest (0..nStep)
 elbTgt = zeros(N, 1);
 sweepAt = -Inf(N, 1);
-srvDeg = AlzonaPlant.servoUsToDeg(restUs, Sv) * ones(N, 1);
+srvDeg = AlzonaPlant.servoUsToDeg(restUs, Sv, 'd26') * ones(N, 1);
 wristStart = NaN(N, 1);  topStart = NaN(N, 1);  upS = NaN(N, 1);  holdAng = NaN(N, 1);
 done = false(N, 1);
 maxDuty = zeros(N, 1);
@@ -290,16 +295,16 @@ for t = 0:nT - 1
 
     % ---- (3) the plant, 1 ms: servo (elbow) first, then the arm (AlzonaPlant.step)
     us = restUs + (upUs - restUs) * elbPos / max(nStep, 1);
-    cmd = AlzonaPlant.servoUsToDeg(us, Sv);
+    cmd = AlzonaPlant.servoUsToDeg(us, Sv, 'd26');
     srvDeg = srvDeg + min(max((cmd - srvDeg) * follow, -srvRate * 1e-3), srvRate * 1e-3);
     b = deg2rad(Rr.elbowBendSign * (srvDeg - straight));
     gA = A + B .* cos(b);
     gB = B .* sin(b) * cr;
     reach = L1 + c2 * cos(b);  side = c2 * sin(b) * cr;
-    J = Jrot + m1 * (L1^2 / 12 + c1^2) + m2 .* (Lf^2 / 12 + reach.^2 + side.^2);
+    J = Jrot + ks^2 * (m1 * (L1^2 / 12 + c1^2) + m2 .* (Lf^2 / 12 + reach.^2 + side.^2));   % at the gearbox output
     d = cur / 100;
     for k = 1:opts.nSub
-        Tload = -g * (gA .* sin(th) + gB .* cos(th));
+        Tload = -g * ks * (gA .* sin(ks * th) + gB .* cos(ks * th));   % gravity at the REAL arm angle ks*th, seen at the gearbox output
         iM = (Rr.motorWiring * d .* Vb - K.Ke_Vs_rad * Nr * w) / Rtot;
         Tm = K.Kt_Nm_A * iM - K.b_Nms * Nr * w;
         back = Tm .* w < 0;
